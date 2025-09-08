@@ -43,6 +43,13 @@
       padding: 20px;
       margin: 20px 0;
     }
+    .graph-container {
+      background-color: #f8f9fa;
+      border-radius: 5px;
+      padding: 20px;
+      margin: 20px 0;
+      border: 1px solid #dee2e6;
+    }
     input[type="number"] {
       padding: 8px;
       border: 1px solid #ddd;
@@ -102,6 +109,30 @@
     }
     .progress-days { background-color: #2196F3; }
     .progress-miles { background-color: #4CAF50; }
+    
+    #deviationChart {
+      width: 100%;
+      height: 300px;
+      border: 1px solid #ddd;
+      background-color: white;
+      position: relative;
+    }
+    
+    .data-entry {
+      background-color: #e3f2fd;
+      border-radius: 5px;
+      padding: 15px;
+      margin: 20px 0;
+      border-left: 4px solid #2196F3;
+    }
+    
+    .history-item {
+      background-color: #f5f5f5;
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 3px;
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
@@ -153,6 +184,35 @@
       <h2>Current Mileage Allowance</h2>
       <div id="currentAllowance" style="font-size: 24px; margin: 10px 0;"></div>
       <div>Your odometer should be at or below this number today</div>
+    </div>
+
+    <!-- New Data Entry Section -->
+    <div class="data-entry">
+      <h3>📈 Track Your Actual Mileage</h3>
+      <div style="margin: 15px 0;">
+        <label>Current odometer reading: </label>
+        <input type="number" id="actualOdometer" placeholder="e.g. 2500">
+        <button onclick="recordMileage()">Record Mileage</button>
+      </div>
+      <div id="recordStatus"></div>
+    </div>
+
+    <!-- New Deviation Graph Section -->
+    <div class="graph-container">
+      <h3>📉 Actual vs Expected Mileage Deviation</h3>
+      <canvas id="deviationChart" width="800" height="300"></canvas>
+      <div style="margin-top: 10px; font-size: 12px; color: #666;">
+        <span style="color: #4CAF50;">●</span> On Track  
+        <span style="color: #FF9800; margin-left: 15px;">●</span> Over Allowance  
+        <span style="color: #2196F3; margin-left: 15px;">●</span> Under Allowance
+      </div>
+    </div>
+
+    <!-- Mileage History -->
+    <div class="graph-container">
+      <h3>📝 Recent Mileage Records</h3>
+      <div id="mileageHistory"></div>
+      <button onclick="clearHistory()" style="background-color: #f44336; margin-top: 10px;">Clear History</button>
     </div>
 
     <div class="calculator">
@@ -210,6 +270,257 @@
     const OVERAGE_COST_PER_MILE = 0.25;
     const TOTAL_LEASE_DAYS = Math.floor((LEASE_END - LEASE_START) / (1000 * 60 * 60 * 24));
     const DAILY_ALLOWANCE = TOTAL_MILES / TOTAL_LEASE_DAYS;
+
+    // Cookie functions for storing mileage data
+    function setCookie(name, value, days) {
+      let expires = "";
+      if (days) {
+        const date = new Date();
+        date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+        expires = "; expires=" + date.toUTCString();
+      }
+      document.cookie = name + "=" + (value || "") + expires + "; path=/";
+    }
+
+    function getCookie(name) {
+      const nameEQ = name + "=";
+      const ca = document.cookie.split(';');
+      for (let i = 0; i < ca.length; i++) {
+        let c = ca[i];
+        while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+        if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length, c.length);
+      }
+      return null;
+    }
+
+    function getMileageHistory() {
+      const historyStr = getCookie('mileageHistory');
+      return historyStr ? JSON.parse(historyStr) : [];
+    }
+
+    function saveMileageHistory(history) {
+      setCookie('mileageHistory', JSON.stringify(history), 365); // Store for 1 year
+    }
+
+    function recordMileage() {
+      const actualOdo = parseInt(document.getElementById('actualOdometer').value);
+      if (!actualOdo) {
+        document.getElementById('recordStatus').innerHTML = '<div style="color: red;">Please enter a valid odometer reading</div>';
+        return;
+      }
+
+      const today = new Date();
+      const daysIntoLease = Math.floor((today - LEASE_START) / (1000 * 60 * 60 * 24));
+      const expectedOdo = STARTING_ODO + Math.floor(daysIntoLease * DAILY_ALLOWANCE);
+      const deviation = actualOdo - expectedOdo;
+
+      const newRecord = {
+        date: today.toISOString().split('T')[0],
+        actualMileage: actualOdo,
+        expectedMileage: expectedOdo,
+        deviation: deviation,
+        daysIntoLease: daysIntoLease
+      };
+
+      let history = getMileageHistory();
+      
+      // Check if there's already a record for today
+      const todayIndex = history.findIndex(record => record.date === newRecord.date);
+      if (todayIndex >= 0) {
+        history[todayIndex] = newRecord; // Update today's record
+      } else {
+        history.push(newRecord);
+      }
+      
+      // Keep only the last 10 records
+      if (history.length > 10) {
+        history = history.slice(-10);
+      }
+
+      saveMileageHistory(history);
+
+      document.getElementById('recordStatus').innerHTML = 
+        `<div style="color: #4CAF50; margin-top: 10px;">
+          ✅ Recorded! Deviation: ${deviation > 0 ? '+' : ''}${deviation} miles
+        </div>`;
+
+      // Clear the input
+      document.getElementById('actualOdometer').value = '';
+
+      // Update displays
+      updateMileageHistory();
+      drawDeviationChart();
+    }
+
+    function updateMileageHistory() {
+      const history = getMileageHistory();
+      const historyDiv = document.getElementById('mileageHistory');
+      
+      if (history.length === 0) {
+        historyDiv.innerHTML = '<div style="color: #666; font-style: italic;">No mileage records yet. Record your first reading above!</div>';
+        return;
+      }
+
+      let historyHtml = '';
+      history.slice(-5).reverse().forEach(record => {
+        const date = new Date(record.date).toLocaleDateString();
+        const deviationClass = record.deviation > 0 ? 'warning' : 'good';
+        const deviationSign = record.deviation > 0 ? '+' : '';
+        
+        historyHtml += `
+          <div class="history-item">
+            <strong>${date}</strong> - Actual: ${record.actualMileage.toLocaleString()} | 
+            Expected: ${record.expectedMileage.toLocaleString()} | 
+            <span class="${deviationClass}">Deviation: ${deviationSign}${record.deviation}</span>
+          </div>
+        `;
+      });
+
+      historyDiv.innerHTML = historyHtml;
+    }
+
+    function drawDeviationChart() {
+      const canvas = document.getElementById('deviationChart');
+      const ctx = canvas.getContext('2d');
+      const history = getMileageHistory();
+
+      // Clear canvas
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (history.length < 1) {
+        ctx.fillStyle = '#666';
+        ctx.font = '16px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('Record at least one mileage reading to see the deviation chart', canvas.width/2, canvas.height/2);
+        return;
+      }
+
+      const padding = 60;
+      const chartWidth = canvas.width - 2 * padding;
+      const chartHeight = canvas.height - 2 * padding;
+
+      // Find min/max deviations for scaling
+      const deviations = history.map(r => r.deviation);
+      const maxDeviation = Math.max(...deviations, 0);
+      const minDeviation = Math.min(...deviations, 0);
+      const deviationRange = Math.max(Math.abs(maxDeviation), Math.abs(minDeviation), 100);
+
+      // Draw axes
+      ctx.strokeStyle = '#ddd';
+      ctx.lineWidth = 1;
+      
+      // Y-axis (deviation)
+      ctx.beginPath();
+      ctx.moveTo(padding, padding);
+      ctx.lineTo(padding, padding + chartHeight);
+      ctx.stroke();
+
+      // X-axis (time)
+      ctx.beginPath();
+      ctx.moveTo(padding, padding + chartHeight/2);
+      ctx.lineTo(padding + chartWidth, padding + chartHeight/2);
+      ctx.stroke();
+
+      // Zero line
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padding, padding + chartHeight/2);
+      ctx.lineTo(padding + chartWidth, padding + chartHeight/2);
+      ctx.stroke();
+
+      // Draw grid lines and labels
+      ctx.fillStyle = '#666';
+      ctx.font = '12px Arial';
+      ctx.textAlign = 'right';
+
+      // Y-axis labels
+      for (let i = -deviationRange; i <= deviationRange; i += Math.ceil(deviationRange/3)) {
+        if (i === 0) continue;
+        const y = padding + chartHeight/2 - (i / deviationRange) * (chartHeight/2);
+        
+        ctx.strokeStyle = '#eee';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padding, y);
+        ctx.lineTo(padding + chartWidth, y);
+        ctx.stroke();
+        
+        ctx.fillText(i > 0 ? `+${i}` : i.toString(), padding - 10, y + 4);
+      }
+
+      // Plot data points
+      if (history.length > 0) {
+        const xStep = chartWidth / Math.max(history.length - 1, 1);
+        
+        for (let i = 0; i < history.length; i++) {
+          const record = history[i];
+          const x = padding + i * xStep;
+          const y = padding + chartHeight/2 - (record.deviation / deviationRange) * (chartHeight/2);
+          
+          // Choose color based on deviation
+          if (Math.abs(record.deviation) <= 50) {
+            ctx.fillStyle = '#4CAF50'; // Green - on track
+          } else if (record.deviation > 0) {
+            ctx.fillStyle = '#FF9800'; // Orange - over allowance
+          } else {
+            ctx.fillStyle = '#2196F3'; // Blue - under allowance
+          }
+          
+          // Draw circle
+          ctx.beginPath();
+          ctx.arc(x, y, 6, 0, 2 * Math.PI);
+          ctx.fill();
+          
+          // Draw line to next point
+          if (i < history.length - 1) {
+            const nextRecord = history[i + 1];
+            const nextX = padding + (i + 1) * xStep;
+            const nextY = padding + chartHeight/2 - (nextRecord.deviation / deviationRange) * (chartHeight/2);
+            
+            ctx.strokeStyle = '#666';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(nextX, nextY);
+            ctx.stroke();
+          }
+          
+          // Date labels on x-axis
+          ctx.fillStyle = '#666';
+          ctx.font = '10px Arial';
+          ctx.textAlign = 'center';
+          const date = new Date(record.date).toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
+          ctx.save();
+          ctx.translate(x, padding + chartHeight + 15);
+          ctx.rotate(-Math.PI/4);
+          ctx.fillText(date, 0, 0);
+          ctx.restore();
+        }
+      }
+
+      // Chart title and axis labels
+      ctx.fillStyle = '#333';
+      ctx.font = 'bold 14px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('Miles Over/Under Allowance', canvas.width/2, 20);
+      
+      ctx.font = '12px Arial';
+      ctx.save();
+      ctx.translate(20, canvas.height/2);
+      ctx.rotate(-Math.PI/2);
+      ctx.fillText('Deviation (miles)', 0, 0);
+      ctx.restore();
+    }
+
+    function clearHistory() {
+      if (confirm('Are you sure you want to clear all mileage history?')) {
+        setCookie('mileageHistory', '', -1); // Delete cookie
+        updateMileageHistory();
+        drawDeviationChart();
+        document.getElementById('recordStatus').innerHTML = '<div style="color: #666;">History cleared.</div>';
+      }
+    }
 
     function updateDisplay() {
       const today = new Date();
@@ -329,8 +640,8 @@
       if (overMiles > 0) {
         const overCost = (overMiles * OVERAGE_COST_PER_MILE).toFixed(2);
         document.getElementById('overageResult').innerHTML =
-          `<div class="warning">⚠️ You’re ${overMiles.toLocaleString()} miles over! 
-          That’s an estimated <strong>$${overCost}</strong> in lease-end charges.</div>`;
+          `<div class="warning">⚠️ You're ${overMiles.toLocaleString()} miles over! 
+          That's an estimated <strong>$${overCost}</strong> in lease-end charges.</div>`;
       } else {
         document.getElementById('overageResult').innerHTML =
           `<div class="good">✅ No overage yet. You still have ${(TOTAL_MILES - milesUsed).toLocaleString()} miles left.</div>`;
@@ -356,10 +667,10 @@
       
       if (overMiles > 0) {
         const overCost = (overMiles * OVERAGE_COST_PER_MILE).toFixed(2);
-        result += `<span class="warning">⚠️ At this pace, you’ll be ${overMiles.toLocaleString()} miles over 
+        result += `<span class="warning">⚠️ At this pace, you'll be ${overMiles.toLocaleString()} miles over 
                   (~$${overCost}).</span>`;
       } else {
-        result += `<span class="good">✅ You’ll finish under by ${Math.abs(overMiles).toLocaleString()} miles.</span>`;
+        result += `<span class="good">✅ You'll finish under by ${Math.abs(overMiles).toLocaleString()} miles.</span>`;
       }
       result += '</div>';
 
@@ -368,6 +679,8 @@
 
     // Initialize display
     updateDisplay();
+    updateMileageHistory();
+    drawDeviationChart();
   </script>
 </body>
 </html>
