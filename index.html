@@ -1,353 +1,588 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lease Mileage Tracker</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      max-width: 900px;
+    :root{
+      /* Duo-tone dark glass */
+      --bg0:#070A12;
+      --bg1:#0B1020;
+      --card: rgba(255,255,255,0.06);
+      --card2: rgba(255,255,255,0.08);
+      --stroke: rgba(255,255,255,0.10);
+      --stroke2: rgba(255,255,255,0.14);
+      --text:#E8ECFF;
+      --muted:#A9B2D6;
+      --good:#49D17D;
+      --warn:#FFB020;
+      --info:#6BB6FF;
+      --danger:#FF5C6A;
+
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(107,182,255,.22), transparent 55%),
+        radial-gradient(900px 700px at 80% 30%, rgba(73,209,125,.18), transparent 55%),
+        linear-gradient(160deg, var(--bg0), var(--bg1));
+      min-height:100vh;
+      padding: 18px;
+    }
+
+    .wrap{
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 20px;
-      background-color: #f5f5f5;
     }
-    .container {
-      background-color: white;
-      padding: 30px;
-      border-radius: 10px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom: 14px;
     }
-    h1 {
-      color: #333;
-      text-align: center;
-      margin-bottom: 30px;
+
+    h1{
+      margin:0;
+      font-size: clamp(20px, 3.2vw, 34px);
+      letter-spacing:.2px;
+      font-weight: 800;
     }
-    .info-box {
-      background-color: #e8f4fd;
-      border-left: 4px solid #2196F3;
-      padding: 15px;
-      margin: 20px 0;
+
+    .pill{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--stroke);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      color: var(--muted);
+      font-size: 13px;
+      user-select:none;
     }
-    .result-box {
-      background-color: #f0f8ff;
-      border: 2px solid #4CAF50;
-      border-radius: 5px;
-      padding: 15px;
-      margin: 15px 0;
-      text-align: center;
-    }
-    .calculator {
-      background-color: #fff8e1;
-      border-radius: 5px;
-      padding: 20px;
-      margin: 20px 0;
-    }
-    .graph-container {
-      background-color: #f8f9fa;
-      border-radius: 5px;
-      padding: 20px;
-      margin: 20px 0;
-      border: 1px solid #dee2e6;
-    }
-    input[type="number"] {
-      padding: 8px;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-      width: 120px;
-      margin: 5px;
-    }
-    button {
-      background-color: #4CAF50;
-      color: white;
-      padding: 10px 20px;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      margin: 5px;
-    }
-    button:hover {
-      background-color: #45a049;
-    }
-    .warning {
-      color: #d32f2f;
-      font-weight: bold;
-    }
-    .good {
-      color: #388e3c;
-      font-weight: bold;
-    }
-    .stats {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 15px;
-      margin: 20px 0;
-    }
-    .stat-item {
-      background-color: #f8f9fa;
-      padding: 15px;
-      border-radius: 5px;
-      text-align: center;
-    }
-    .progress-container {
-      margin: 20px 0;
-    }
-    .progress-bar {
-      width: 100%;
-      background-color: #ddd;
-      border-radius: 20px;
+
+    .container{
+      border-radius: var(--radius);
+      padding: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border: 1px solid var(--stroke);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
       overflow: hidden;
-      height: 20px;
     }
-    .progress-fill {
-      height: 100%;
-      text-align: right;
-      padding-right: 10px;
-      color: white;
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 860px){
+      .grid{ grid-template-columns: 1.1fr .9fr; }
+    }
+
+    .card{
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, var(--card2), var(--card));
+      border: 1px solid var(--stroke);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 40px rgba(0,0,0,.25);
+      padding: 16px;
+    }
+    .card h3, .card h2{
+      margin: 0 0 10px 0;
+    }
+    .sub{
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .info{
+      border-left: 4px solid var(--info);
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .stat{
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--stroke);
+    }
+    .stat .k{
+      color: var(--muted);
       font-size: 12px;
-      line-height: 20px;
+      margin-bottom: 6px;
     }
-    .progress-days { background-color: #2196F3; }
-    .progress-miles { background-color: #4CAF50; }
-    
-    #deviationChart {
-      width: 100%;
-      height: 300px;
-      border: 1px solid #ddd;
-      background-color: white;
+    .stat .v{
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .row{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap: 10px;
+    }
+
+    input[type="number"]{
+      width: 160px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--stroke2);
+      background: rgba(0,0,0,0.25);
+      color: var(--text);
+      outline: none;
+    }
+    input[type="number"]::placeholder{ color: rgba(169,178,214,.65) }
+    input[type="number"]:focus{
+      border-color: rgba(107,182,255,.55);
+      box-shadow: 0 0 0 4px rgba(107,182,255,.12);
+    }
+
+    button{
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform .08s ease, background .15s ease, border-color .15s ease;
+    }
+    button:hover{
+      background: rgba(255,255,255,0.12);
+      border-color: rgba(255,255,255,0.18);
+    }
+    button:active{ transform: translateY(1px); }
+
+    .btn-primary{
+      background: linear-gradient(180deg, rgba(73,209,125,.24), rgba(73,209,125,.10));
+      border-color: rgba(73,209,125,.28);
+    }
+    .btn-danger{
+      background: linear-gradient(180deg, rgba(255,92,106,.22), rgba(255,92,106,.10));
+      border-color: rgba(255,92,106,.28);
+    }
+
+    .result{
+      text-align:center;
+      padding: 16px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(73,209,125,.14), rgba(255,255,255,.04));
+      border: 1px solid rgba(73,209,125,.25);
+    }
+    .result .big{
+      font-size: clamp(22px, 4vw, 34px);
+      font-weight: 900;
+      margin: 6px 0 4px 0;
+    }
+
+    .progress{
+      display:grid;
+      gap: 10px;
+    }
+    .bar{
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--stroke);
+      overflow:hidden;
       position: relative;
     }
-    
-    .data-entry {
-      background-color: #e3f2fd;
-      border-radius: 5px;
-      padding: 15px;
-      margin: 20px 0;
-      border-left: 4px solid #2196F3;
+    .fill{
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      padding-right: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(0,0,0,.55);
     }
-    
-    .history-item {
-      background-color: #f5f5f5;
-      padding: 10px;
-      margin: 5px 0;
-      border-radius: 3px;
-      font-size: 14px;
+    .fill-time{
+      background: linear-gradient(90deg, rgba(107,182,255,.9), rgba(107,182,255,.35));
+    }
+    .fill-miles{
+      background: linear-gradient(90deg, rgba(73,209,125,.9), rgba(73,209,125,.35));
+    }
+
+    .good{ color: var(--good); font-weight: 800; }
+    .warning{ color: var(--warn); font-weight: 800; }
+    .danger{ color: var(--danger); font-weight: 800; }
+
+    .history-item{
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--stroke);
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      margin: 8px 0;
+      display:flex;
+      flex-wrap:wrap;
+      gap: 8px;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .history-left{ color: var(--muted); }
+    .history-right{ font-variant-numeric: tabular-nums; }
+
+    /* Chart */
+    .chart-wrap{
+      width: 100%;
+      border-radius: var(--radius);
+      border: 1px solid var(--stroke);
+      background: rgba(0,0,0,0.20);
+      overflow:hidden;
+    }
+    canvas{
+      display:block;
+      width: 100%;
+      height: 280px;
+    }
+    @media (max-width: 520px){
+      canvas{ height: 230px; }
+      input[type="number"]{ width: 100%; }
+    }
+
+    .legend{
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      display:flex;
+      flex-wrap:wrap;
+      gap: 14px;
+      align-items:center;
+    }
+    .dot{
+      display:inline-block;
+      width:10px;height:10px;border-radius:999px;
+      margin-right:6px;
+      vertical-align:middle;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>🚗 Lease Mileage Tracker</h1>
-    
-    <div class="info-box">
-      <strong>Lease Details:</strong><br>
-      • Annual allowance: 12,000 miles/year<br>
-      • Total allowed miles: 24,000<br>
-      • Starting odometer: 15 miles<br>
-      • Lease start: August 2, 2025<br>
-      • Lease end: August 2, 2027<br>
-      • Overage cost: $0.25 per mile
-    </div>
-
-    <div class="stats">
-      <div class="stat-item">
-        <h3>Today's Date</h3>
-        <div id="currentDate"></div>
-      </div>
-      <div class="stat-item">
-        <h3>Days into Lease</h3>
-        <div id="daysIntoLease"></div>
-      </div>
-      <div class="stat-item">
-        <h3>Days Remaining</h3>
-        <div id="daysRemaining"></div>
-      </div>
-      <div class="stat-item">
-        <h3>% of Lease Complete</h3>
-        <div id="percentComplete"></div>
+  <div class="wrap">
+    <div class="topbar">
+      <h1>🚗 Lease Mileage Tracker</h1>
+      <div class="pill">
+        <span>📅 Lease: Aug 2, 2025 → Aug 2, 2027</span>
+        <span style="opacity:.6">•</span>
+        <span>24,000 mi total</span>
       </div>
     </div>
 
-    <div class="progress-container">
-      <h3>📊 Progress</h3>
-      <div><strong>Time Progress</strong></div>
-      <div class="progress-bar">
-        <div id="daysProgress" class="progress-fill progress-days"></div>
-      </div>
-      <div style="margin-top:10px"><strong>Mileage Progress</strong></div>
-      <div class="progress-bar">
-        <div id="milesProgress" class="progress-fill progress-miles"></div>
-      </div>
-    </div>
+    <div class="container">
+      <div class="grid">
+        <!-- Left column -->
+        <div style="display:grid; gap:14px;">
+          <div class="card info">
+            <h3>Lease Details</h3>
+            <div class="sub">
+              • Annual allowance: <b>12,000 miles/year</b><br />
+              • Total allowed miles: <b>24,000</b><br />
+              • Starting odometer: <b>15 miles</b><br />
+              • Overage cost: <b>$0.25</b> per mile
+            </div>
+          </div>
 
-    <div class="result-box">
-      <h2>Current Mileage Allowance</h2>
-      <div id="currentAllowance" style="font-size: 24px; margin: 10px 0;"></div>
-      <div>Your odometer should be at or below this number today</div>
-    </div>
+          <div class="card">
+            <h3>At-a-glance</h3>
+            <div class="stats">
+              <div class="stat">
+                <div class="k">Today</div>
+                <div class="v" id="currentDate">—</div>
+              </div>
+              <div class="stat">
+                <div class="k">Days into lease</div>
+                <div class="v" id="daysIntoLease">—</div>
+              </div>
+              <div class="stat">
+                <div class="k">Days remaining</div>
+                <div class="v" id="daysRemaining">—</div>
+              </div>
+              <div class="stat">
+                <div class="k">% complete</div>
+                <div class="v" id="percentComplete">—</div>
+              </div>
+            </div>
 
-    <!-- New Data Entry Section -->
-    <div class="data-entry">
-      <h3>📈 Track Your Actual Mileage</h3>
-      <div style="margin: 15px 0;">
-        <label>Current odometer reading: </label>
-        <input type="number" id="actualOdometer" placeholder="e.g. 2500">
-        <button onclick="recordMileage()">Record Mileage</button>
-      </div>
-      <div id="recordStatus"></div>
-    </div>
+            <div style="height:12px"></div>
 
-    <!-- New Deviation Graph Section -->
-    <div class="graph-container">
-      <h3>📉 Actual vs Expected Mileage Deviation</h3>
-      <canvas id="deviationChart" width="800" height="300"></canvas>
-      <div style="margin-top: 10px; font-size: 12px; color: #666;">
-        <span style="color: #4CAF50;">●</span> On Track  
-        <span style="color: #FF9800; margin-left: 15px;">●</span> Over Allowance  
-        <span style="color: #2196F3; margin-left: 15px;">●</span> Under Allowance
-      </div>
-    </div>
+            <div class="progress">
+              <div class="sub"><b>Time progress</b></div>
+              <div class="bar"><div id="daysProgress" class="fill fill-time"></div></div>
 
-    <!-- Mileage History -->
-    <div class="graph-container">
-      <h3>📝 Recent Mileage Records</h3>
-      <div id="mileageHistory"></div>
-      <button onclick="clearHistory()" style="background-color: #f44336; margin-top: 10px;">Clear History</button>
-    </div>
+              <div class="sub"><b>Mileage allowance progress</b></div>
+              <div class="bar"><div id="milesProgress" class="fill fill-miles"></div></div>
+            </div>
+          </div>
 
-    <div class="calculator">
-      <h3>🔧 Planning Tools</h3>
-      
-      <div style="margin: 20px 0;">
-        <h4>Current Odometer Check</h4>
-        <label>Enter your current odometer reading: </label>
-        <input type="number" id="currentOdometer" placeholder="e.g. 2500">
-        <button onclick="checkCurrentMileage()">Check Status</button>
-        <div id="odometerStatus"></div>
-      </div>
+          <div class="result">
+            <div class="sub"><b>Current mileage allowance (odometer)</b></div>
+            <div class="big" id="currentAllowance">—</div>
+            <div class="sub">Your odometer should be at or below this number today.</div>
+          </div>
 
-      <div style="margin: 20px 0;">
-        <h4>Daily Driving Savings Calculator</h4>
-        <label>If I don't drive for </label>
-        <input type="number" id="daysNotDriving" placeholder="30" value="30">
-        <label> days, I'll save: </label>
-        <button onclick="calculateSavings()">Calculate</button>
-        <div id="savingsResult"></div>
-      </div>
+          <div class="card">
+            <h3>📌 One odometer input (auto-fills everywhere)</h3>
+            <div class="sub" style="margin-bottom:10px;">
+              Type your odometer once below — it will populate Track/Check/Trip/Overage fields.
+            </div>
+            <div class="row">
+              <input type="number" id="masterOdometer" placeholder="e.g. 2500" inputmode="numeric" />
+              <button class="btn-primary" onclick="copyMasterToAll()">Apply to all inputs</button>
+              <span class="sub" id="syncNote"></span>
+            </div>
+          </div>
 
-      <div style="margin: 20px 0;">
-        <h4>Road Trip Planner</h4>
-        <label>Current odometer: </label>
-        <input type="number" id="tripCurrentOdo" placeholder="e.g. 2500">
-        <button onclick="calculateTripAllowance()">Calculate Trip Miles Available</button>
-        <div id="tripResult"></div>
-      </div>
+          <div class="card">
+            <h3>📈 Track your actual mileage</h3>
+            <div class="row" style="margin-top:10px;">
+              <label class="sub" for="actualOdometer">Current odometer:</label>
+              <input type="number" id="actualOdometer" placeholder="e.g. 2500" inputmode="numeric" />
+              <button class="btn-primary" onclick="recordMileage()">Record</button>
+            </div>
+            <div id="recordStatus" style="margin-top:10px;"></div>
+          </div>
 
-      <div style="margin: 20px 0;">
-        <h4>Overage Cost Calculator</h4>
-        <label>Enter your current odometer reading: </label>
-        <input type="number" id="overageOdometer" placeholder="e.g. 2500">
-        <button onclick="calculateOverageCost()">Check Overage Cost</button>
-        <div id="overageResult"></div>
-      </div>
+          <div class="card">
+            <h3>📉 Actual vs Expected Deviation</h3>
+            <div class="chart-wrap">
+              <canvas id="deviationChart"></canvas>
+            </div>
+            <div class="legend">
+              <span><span class="dot" style="background: var(--good)"></span>On track</span>
+              <span><span class="dot" style="background: var(--warn)"></span>Over allowance</span>
+              <span><span class="dot" style="background: var(--info)"></span>Under allowance</span>
+            </div>
+          </div>
 
-      <div style="margin: 20px 0;">
-        <h4>Projected Mileage Forecast</h4>
-        <label>Average miles/day: </label>
-        <input type="number" id="avgDailyMiles" placeholder="e.g. 40">
-        <button onclick="forecastMileage()">Forecast</button>
-        <div id="forecastResult"></div>
+          <div class="card">
+            <h3>📝 Recent mileage records</h3>
+            <div id="mileageHistory" class="sub">—</div>
+            <div class="row" style="margin-top:12px;">
+              <button class="btn-danger" onclick="clearHistory()">Clear history</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column -->
+        <div style="display:grid; gap:14px;">
+          <div class="card">
+            <h3>🔧 Planning tools</h3>
+
+            <div style="margin-top:12px;">
+              <h4 style="margin:0 0 8px 0;">Current odometer check</h4>
+              <div class="row">
+                <input type="number" id="currentOdometer" placeholder="auto-filled" inputmode="numeric" />
+                <button onclick="checkCurrentMileage()">Check</button>
+              </div>
+              <div id="odometerStatus" style="margin-top:10px;"></div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <h4 style="margin:0 0 8px 0;">Daily driving savings</h4>
+              <div class="row">
+                <span class="sub">If I don't drive for</span>
+                <input type="number" id="daysNotDriving" value="30" inputmode="numeric" />
+                <span class="sub">days, I’ll save</span>
+                <button onclick="calculateSavings()">Calculate</button>
+              </div>
+              <div id="savingsResult" style="margin-top:10px;"></div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <h4 style="margin:0 0 8px 0;">Road trip planner</h4>
+              <div class="row">
+                <input type="number" id="tripCurrentOdo" placeholder="auto-filled" inputmode="numeric" />
+                <button onclick="calculateTripAllowance()">Trip miles available</button>
+              </div>
+              <div id="tripResult" style="margin-top:10px;"></div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <h4 style="margin:0 0 8px 0;">Overage cost</h4>
+              <div class="row">
+                <input type="number" id="overageOdometer" placeholder="auto-filled" inputmode="numeric" />
+                <button onclick="calculateOverageCost()">Estimate</button>
+              </div>
+              <div id="overageResult" style="margin-top:10px;"></div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <h4 style="margin:0 0 8px 0;">Projected mileage forecast</h4>
+              <div class="row">
+                <span class="sub">Avg miles/day</span>
+                <input type="number" id="avgDailyMiles" placeholder="e.g. 40" inputmode="numeric" />
+                <button onclick="forecastMileage()">Forecast</button>
+              </div>
+              <div id="forecastResult" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="sub" style="margin-top:14px; opacity:.9;">
+              Tip: On phones the chart is now responsive + high-DPI scaled, and labels auto-thin to avoid the “weird” look.
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
     // Lease constants
-    const LEASE_START = new Date('2025-08-02');
-    const LEASE_END = new Date('2027-08-02');
+    const LEASE_START = new Date('2025-08-02T00:00:00');
+    const LEASE_END   = new Date('2027-08-02T00:00:00');
     const TOTAL_MILES = 24000;
     const STARTING_ODO = 15;
     const OVERAGE_COST_PER_MILE = 0.25;
-    const TOTAL_LEASE_DAYS = Math.floor((LEASE_END - LEASE_START) / (1000 * 60 * 60 * 24));
+
+    const MS_PER_DAY = 1000 * 60 * 60 * 24;
+    const TOTAL_LEASE_DAYS = Math.floor((LEASE_END - LEASE_START) / MS_PER_DAY);
     const DAILY_ALLOWANCE = TOTAL_MILES / TOTAL_LEASE_DAYS;
 
-    // Cookie functions for storing mileage data
+    // ---------- Cookie storage ----------
     function setCookie(name, value, days) {
       let expires = "";
       if (days) {
         const date = new Date();
-        date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+        date.setTime(date.getTime() + (days * MS_PER_DAY));
         expires = "; expires=" + date.toUTCString();
       }
-      document.cookie = name + "=" + (value || "") + expires + "; path=/";
+      document.cookie = name + "=" + encodeURIComponent(value || "") + expires + "; path=/";
     }
-
     function getCookie(name) {
       const nameEQ = name + "=";
       const ca = document.cookie.split(';');
       for (let i = 0; i < ca.length; i++) {
         let c = ca[i];
-        while (c.charAt(0) === ' ') c = c.substring(1, c.length);
-        if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length, c.length);
+        while (c.charAt(0) === ' ') c = c.substring(1);
+        if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
       }
       return null;
     }
-
     function getMileageHistory() {
       const historyStr = getCookie('mileageHistory');
-      return historyStr ? JSON.parse(historyStr) : [];
+      try { return historyStr ? JSON.parse(historyStr) : []; }
+      catch { return []; }
     }
-
     function saveMileageHistory(history) {
-      setCookie('mileageHistory', JSON.stringify(history), 365); // Store for 1 year
+      setCookie('mileageHistory', JSON.stringify(history), 365);
     }
 
+    // ---------- Shared odometer sync ----------
+    const ODO_INPUT_IDS = ['masterOdometer','actualOdometer','currentOdometer','tripCurrentOdo','overageOdometer'];
+
+    function setAllOdoValues(value, sourceId=null) {
+      ODO_INPUT_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === sourceId) return;
+        el.value = value;
+      });
+      const note = document.getElementById('syncNote');
+      if (note) note.textContent = value ? `Synced: ${Number(value).toLocaleString()} mi` : '';
+    }
+
+    function copyMasterToAll(){
+      const v = document.getElementById('masterOdometer').value;
+      setAllOdoValues(v, 'masterOdometer');
+    }
+
+    function wireSync(){
+      ODO_INPUT_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          const v = el.value;
+          // whenever any is typed, mirror to all (including master)
+          setAllOdoValues(v, id);
+          document.getElementById('masterOdometer').value = v;
+        });
+      });
+    }
+
+    // ---------- UI calculations ----------
+    function leaseDayStats(today = new Date()){
+      const daysIntoLease = Math.floor((today - LEASE_START) / MS_PER_DAY);
+      const daysRemaining = Math.floor((LEASE_END - today) / MS_PER_DAY);
+      const percentComplete = Math.min(100, Math.max(0, (daysIntoLease / TOTAL_LEASE_DAYS) * 100));
+
+      const allowedMilesSoFar = Math.floor(daysIntoLease * DAILY_ALLOWANCE);
+      const currentAllowedOdometer = STARTING_ODO + allowedMilesSoFar;
+
+      return { today, daysIntoLease, daysRemaining, percentComplete, allowedMilesSoFar, currentAllowedOdometer };
+    }
+
+    function updateDisplay() {
+      const s = leaseDayStats(new Date());
+
+      document.getElementById('currentDate').textContent = s.today.toLocaleDateString();
+      document.getElementById('daysIntoLease').textContent = Math.max(0, s.daysIntoLease).toLocaleString();
+      document.getElementById('daysRemaining').textContent = Math.max(0, s.daysRemaining).toLocaleString();
+      document.getElementById('percentComplete').textContent = s.percentComplete.toFixed(1) + '%';
+      document.getElementById('currentAllowance').textContent = s.currentAllowedOdometer.toLocaleString() + ' miles';
+
+      // progress bars
+      const dFill = document.getElementById('daysProgress');
+      dFill.style.width = s.percentComplete + '%';
+      dFill.textContent = s.percentComplete.toFixed(0) + '%';
+
+      const percentMiles = Math.min(100, (s.allowedMilesSoFar / TOTAL_MILES) * 100);
+      const mFill = document.getElementById('milesProgress');
+      mFill.style.width = percentMiles + '%';
+      mFill.textContent = percentMiles.toFixed(0) + '%';
+    }
+
+    // ---------- Record mileage ----------
     function recordMileage() {
-      const actualOdo = parseInt(document.getElementById('actualOdometer').value);
-      if (!actualOdo) {
-        document.getElementById('recordStatus').innerHTML = '<div style="color: red;">Please enter a valid odometer reading</div>';
+      const actualOdo = parseInt(document.getElementById('actualOdometer').value, 10);
+      if (!Number.isFinite(actualOdo) || actualOdo <= 0) {
+        document.getElementById('recordStatus').innerHTML = '<div class="danger">Please enter a valid odometer reading.</div>';
         return;
       }
 
-      const today = new Date();
-      const daysIntoLease = Math.floor((today - LEASE_START) / (1000 * 60 * 60 * 24));
-      const expectedOdo = STARTING_ODO + Math.floor(daysIntoLease * DAILY_ALLOWANCE);
+      const s = leaseDayStats(new Date());
+      const expectedOdo = s.currentAllowedOdometer;
       const deviation = actualOdo - expectedOdo;
 
       const newRecord = {
-        date: today.toISOString().split('T')[0],
+        date: new Date().toISOString().split('T')[0],
         actualMileage: actualOdo,
         expectedMileage: expectedOdo,
-        deviation: deviation,
-        daysIntoLease: daysIntoLease
+        deviation,
+        daysIntoLease: s.daysIntoLease
       };
 
       let history = getMileageHistory();
-      
-      // Check if there's already a record for today
-      const todayIndex = history.findIndex(record => record.date === newRecord.date);
-      if (todayIndex >= 0) {
-        history[todayIndex] = newRecord; // Update today's record
-      } else {
-        history.push(newRecord);
-      }
-      
-      // Keep only the last 10 records
-      if (history.length > 10) {
-        history = history.slice(-10);
-      }
-
+      const idx = history.findIndex(r => r.date === newRecord.date);
+      if (idx >= 0) history[idx] = newRecord; else history.push(newRecord);
+      if (history.length > 20) history = history.slice(-20);
       saveMileageHistory(history);
 
-      document.getElementById('recordStatus').innerHTML = 
-        `<div style="color: #4CAF50; margin-top: 10px;">
-          ✅ Recorded! Deviation: ${deviation > 0 ? '+' : ''}${deviation} miles
+      document.getElementById('recordStatus').innerHTML =
+        `<div class="${deviation > 0 ? 'warning' : 'good'}">
+          ✅ Recorded! Deviation: ${deviation > 0 ? '+' : ''}${deviation.toLocaleString()} miles
         </div>`;
 
-      // Clear the input
-      document.getElementById('actualOdometer').value = '';
-
-      // Update displays
       updateMileageHistory();
       drawDeviationChart();
     }
@@ -355,28 +590,50 @@
     function updateMileageHistory() {
       const history = getMileageHistory();
       const historyDiv = document.getElementById('mileageHistory');
-      
-      if (history.length === 0) {
-        historyDiv.innerHTML = '<div style="color: #666; font-style: italic;">No mileage records yet. Record your first reading above!</div>';
+
+      if (!history.length) {
+        historyDiv.innerHTML = '<div class="sub" style="opacity:.9;">No mileage records yet. Record your first reading above!</div>';
         return;
       }
 
-      let historyHtml = '';
-      history.slice(-5).reverse().forEach(record => {
-        const date = new Date(record.date).toLocaleDateString();
+      const recent = history.slice(-6).reverse();
+      historyDiv.innerHTML = recent.map(record => {
+        const date = new Date(record.date + "T00:00:00").toLocaleDateString();
         const deviationClass = record.deviation > 0 ? 'warning' : 'good';
-        const deviationSign = record.deviation > 0 ? '+' : '';
-        
-        historyHtml += `
+        const sign = record.deviation > 0 ? '+' : '';
+        return `
           <div class="history-item">
-            <strong>${date}</strong> - Actual: ${record.actualMileage.toLocaleString()} | 
-            Expected: ${record.expectedMileage.toLocaleString()} | 
-            <span class="${deviationClass}">Deviation: ${deviationSign}${record.deviation}</span>
+            <div class="history-left"><b>${date}</b></div>
+            <div class="history-right">
+              Actual <b>${record.actualMileage.toLocaleString()}</b> •
+              Expected <b>${record.expectedMileage.toLocaleString()}</b> •
+              <span class="${deviationClass}">${sign}${record.deviation.toLocaleString()}</span>
+            </div>
           </div>
         `;
-      });
+      }).join('');
+    }
 
-      historyDiv.innerHTML = historyHtml;
+    function clearHistory() {
+      if (confirm('Clear all mileage history?')) {
+        setCookie('mileageHistory', '', -1);
+        updateMileageHistory();
+        drawDeviationChart();
+        document.getElementById('recordStatus').innerHTML = '<div class="sub">History cleared.</div>';
+      }
+    }
+
+    // ---------- Responsive, phone-friendly chart ----------
+    function resizeCanvasToDisplaySize(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      const width = Math.round(rect.width * dpr);
+      const height = Math.round(rect.height * dpr);
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+      return { dpr, cssWidth: rect.width, cssHeight: rect.height };
     }
 
     function drawDeviationChart() {
@@ -384,303 +641,304 @@
       const ctx = canvas.getContext('2d');
       const history = getMileageHistory();
 
-      // Clear canvas
+      const { dpr, cssWidth, cssHeight } = resizeCanvasToDisplaySize(canvas);
+
+      // clear
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+      // Helpers using device pixels
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // Background subtle grid tint
+      ctx.fillStyle = 'rgba(255,255,255,0.02)';
+      ctx.fillRect(0,0,W,H);
+
       if (history.length < 1) {
-        ctx.fillStyle = '#666';
-        ctx.font = '16px Arial';
+        ctx.fillStyle = 'rgba(169,178,214,0.9)';
+        ctx.font = `${14*dpr}px ui-sans-serif, system-ui`;
         ctx.textAlign = 'center';
-        ctx.fillText('Record at least one mileage reading to see the deviation chart', canvas.width/2, canvas.height/2);
+        ctx.fillText('Record at least one mileage reading to see the deviation chart', W/2, H/2);
         return;
       }
 
-      const padding = 60;
-      const chartWidth = canvas.width - 2 * padding;
-      const chartHeight = canvas.height - 2 * padding;
+      // Mobile-friendly padding
+      const isSmall = cssWidth < 520;
+      const padL = Math.round((isSmall ? 46 : 60) * dpr);
+      const padR = Math.round((isSmall ? 16 : 24) * dpr);
+      const padT = Math.round((isSmall ? 34 : 40) * dpr);
+      const padB = Math.round((isSmall ? 56 : 62) * dpr);
 
-      // Find min/max deviations for scaling
+      const chartW = W - padL - padR;
+      const chartH = H - padT - padB;
+
       const deviations = history.map(r => r.deviation);
-      const maxDeviation = Math.max(...deviations, 0);
-      const minDeviation = Math.min(...deviations, 0);
-      const deviationRange = Math.max(Math.abs(maxDeviation), Math.abs(minDeviation), 100);
+      const maxDev = Math.max(...deviations, 0);
+      const minDev = Math.min(...deviations, 0);
+      const range = Math.max(Math.abs(maxDev), Math.abs(minDev), 100);
 
-      // Draw axes
-      ctx.strokeStyle = '#ddd';
-      ctx.lineWidth = 1;
-      
-      // Y-axis (deviation)
-      ctx.beginPath();
-      ctx.moveTo(padding, padding);
-      ctx.lineTo(padding, padding + chartHeight);
-      ctx.stroke();
+      // axes + zero line
+      const yZero = padT + chartH/2;
 
-      // X-axis (time)
-      ctx.beginPath();
-      ctx.moveTo(padding, padding + chartHeight/2);
-      ctx.lineTo(padding + chartWidth, padding + chartHeight/2);
-      ctx.stroke();
+      // grid lines
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1 * dpr;
 
-      // Zero line
-      ctx.strokeStyle = '#000';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(padding, padding + chartHeight/2);
-      ctx.lineTo(padding + chartWidth, padding + chartHeight/2);
-      ctx.stroke();
-
-      // Draw grid lines and labels
-      ctx.fillStyle = '#666';
-      ctx.font = '12px Arial';
-      ctx.textAlign = 'right';
-
-      // Y-axis labels
-      for (let i = -deviationRange; i <= deviationRange; i += Math.ceil(deviationRange/3)) {
-        if (i === 0) continue;
-        const y = padding + chartHeight/2 - (i / deviationRange) * (chartHeight/2);
-        
-        ctx.strokeStyle = '#eee';
-        ctx.lineWidth = 1;
+      const steps = 4;
+      for (let s=0; s<=steps; s++){
+        const y = padT + (chartH * s/steps);
         ctx.beginPath();
-        ctx.moveTo(padding, y);
-        ctx.lineTo(padding + chartWidth, y);
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + chartW, y);
         ctx.stroke();
-        
-        ctx.fillText(i > 0 ? `+${i}` : i.toString(), padding - 10, y + 4);
       }
 
-      // Plot data points
-      if (history.length > 0) {
-        const xStep = chartWidth / Math.max(history.length - 1, 1);
-        
-        for (let i = 0; i < history.length; i++) {
-          const record = history[i];
-          const x = padding + i * xStep;
-          const y = padding + chartHeight/2 - (record.deviation / deviationRange) * (chartHeight/2);
-          
-          // Choose color based on deviation
-          if (Math.abs(record.deviation) <= 50) {
-            ctx.fillStyle = '#4CAF50'; // Green - on track
-          } else if (record.deviation > 0) {
-            ctx.fillStyle = '#FF9800'; // Orange - over allowance
-          } else {
-            ctx.fillStyle = '#2196F3'; // Blue - under allowance
-          }
-          
-          // Draw circle
-          ctx.beginPath();
-          ctx.arc(x, y, 6, 0, 2 * Math.PI);
-          ctx.fill();
-          
-          // Draw line to next point
-          if (i < history.length - 1) {
-            const nextRecord = history[i + 1];
-            const nextX = padding + (i + 1) * xStep;
-            const nextY = padding + chartHeight/2 - (nextRecord.deviation / deviationRange) * (chartHeight/2);
-            
-            ctx.strokeStyle = '#666';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(x, y);
-            ctx.lineTo(nextX, nextY);
-            ctx.stroke();
-          }
-          
-          // Date labels on x-axis
-          ctx.fillStyle = '#666';
-          ctx.font = '10px Arial';
-          ctx.textAlign = 'center';
-          const date = new Date(record.date).toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
-          ctx.save();
-          ctx.translate(x, padding + chartHeight + 15);
-          ctx.rotate(-Math.PI/4);
-          ctx.fillText(date, 0, 0);
-          ctx.restore();
-        }
-      }
+      // Y labels (-range .. +range)
+      ctx.fillStyle = 'rgba(169,178,214,0.9)';
+      ctx.font = `${11*dpr}px ui-sans-serif, system-ui`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
 
-      // Chart title and axis labels
-      ctx.fillStyle = '#333';
-      ctx.font = 'bold 14px Arial';
+      const yMarks = [-range, -Math.round(range/2), 0, Math.round(range/2), range];
+      yMarks.forEach(val => {
+        const y = yZero - (val / range) * (chartH/2);
+        if (val === 0) return;
+        ctx.fillText(val > 0 ? `+${Math.round(val)}` : `${Math.round(val)}`, padL - 10*dpr, y);
+      });
+
+      // axes
+      ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+      ctx.lineWidth = 1 * dpr;
+      // y-axis
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + chartH);
+      ctx.stroke();
+
+      // x-axis baseline at zero deviation
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 2 * dpr;
+      ctx.beginPath();
+      ctx.moveTo(padL, yZero);
+      ctx.lineTo(padL + chartW, yZero);
+      ctx.stroke();
+
+      // plot
+      const n = history.length;
+      const xStep = chartW / Math.max(n - 1, 1);
+
+      // line
+      ctx.strokeStyle = 'rgba(232,236,255,0.35)';
+      ctx.lineWidth = 2 * dpr;
+      ctx.beginPath();
+      history.forEach((r,i) => {
+        const x = padL + i * xStep;
+        const y = yZero - (r.deviation / range) * (chartH/2);
+        if (i === 0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+
+      // points
+      history.forEach((r,i) => {
+        const x = padL + i * xStep;
+        const y = yZero - (r.deviation / range) * (chartH/2);
+
+        let color;
+        if (Math.abs(r.deviation) <= 50) color = getComputedStyle(document.documentElement).getPropertyValue('--good').trim();
+        else if (r.deviation > 0) color = getComputedStyle(document.documentElement).getPropertyValue('--warn').trim();
+        else color = getComputedStyle(document.documentElement).getPropertyValue('--info').trim();
+
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, 5.5 * dpr, 0, Math.PI*2);
+        ctx.fill();
+
+        // small glow
+        ctx.fillStyle = color + '33';
+        ctx.beginPath();
+        ctx.arc(x, y, 10 * dpr, 0, Math.PI*2);
+        ctx.fill();
+      });
+
+      // X labels (auto-thin for phone)
+      const maxLabels = isSmall ? 4 : 7;
+      const labelEvery = Math.max(1, Math.ceil(n / maxLabels));
+
+      ctx.fillStyle = 'rgba(169,178,214,0.9)';
+      ctx.font = `${10*dpr}px ui-sans-serif, system-ui`;
       ctx.textAlign = 'center';
-      ctx.fillText('Miles Over/Under Allowance', canvas.width/2, 20);
-      
-      ctx.font = '12px Arial';
+      ctx.textBaseline = 'top';
+
+      history.forEach((r,i) => {
+        if (i % labelEvery !== 0 && i !== n-1) return;
+        const x = padL + i * xStep;
+        const date = new Date(r.date + "T00:00:00").toLocaleDateString('en-US', {month:'short', day:'numeric'});
+        ctx.fillText(date, x, padT + chartH + 10*dpr);
+      });
+
+      // title + y-axis label
+      ctx.fillStyle = 'rgba(232,236,255,0.92)';
+      ctx.font = `${13*dpr}px ui-sans-serif, system-ui`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('Miles over / under allowance', W/2, 10*dpr);
+
       ctx.save();
-      ctx.translate(20, canvas.height/2);
+      ctx.translate(14*dpr, H/2);
       ctx.rotate(-Math.PI/2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = 'rgba(169,178,214,0.85)';
+      ctx.font = `${11*dpr}px ui-sans-serif, system-ui`;
       ctx.fillText('Deviation (miles)', 0, 0);
       ctx.restore();
     }
 
-    function clearHistory() {
-      if (confirm('Are you sure you want to clear all mileage history?')) {
-        setCookie('mileageHistory', '', -1); // Delete cookie
-        updateMileageHistory();
-        drawDeviationChart();
-        document.getElementById('recordStatus').innerHTML = '<div style="color: #666;">History cleared.</div>';
-      }
-    }
+    // redraw on resize/orientation change
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(drawDeviationChart, 80);
+    });
 
-    function updateDisplay() {
-      const today = new Date();
-      const daysIntoLease = Math.floor((today - LEASE_START) / (1000 * 60 * 60 * 24));
-      const daysRemaining = Math.floor((LEASE_END - today) / (1000 * 60 * 60 * 24));
-      const percentComplete = Math.min(100, Math.max(0, (daysIntoLease / TOTAL_LEASE_DAYS) * 100));
-      
-      const allowedMilesSoFar = Math.floor(daysIntoLease * DAILY_ALLOWANCE);
-      const currentAllowedOdometer = STARTING_ODO + allowedMilesSoFar;
-
-      document.getElementById('currentDate').textContent = today.toLocaleDateString();
-      document.getElementById('daysIntoLease').textContent = Math.max(0, daysIntoLease);
-      document.getElementById('daysRemaining').textContent = Math.max(0, daysRemaining);
-      document.getElementById('percentComplete').textContent = percentComplete.toFixed(1) + '%';
-      document.getElementById('currentAllowance').textContent = currentAllowedOdometer.toLocaleString() + ' miles';
-
-      // progress bars
-      document.getElementById('daysProgress').style.width = percentComplete + '%';
-      document.getElementById('daysProgress').textContent = percentComplete.toFixed(0) + '%';
-
-      // Mileage progress (based only on allowance so far)
-      const percentMiles = Math.min(100, (allowedMilesSoFar / TOTAL_MILES) * 100);
-      document.getElementById('milesProgress').style.width = percentMiles + '%';
-      document.getElementById('milesProgress').textContent = percentMiles.toFixed(0) + '%';
-    }
-
+    // ---------- Planning tools ----------
     function checkCurrentMileage() {
-      const currentOdo = parseInt(document.getElementById('currentOdometer').value);
-      if (!currentOdo) {
-        document.getElementById('odometerStatus').innerHTML = '<div style="color: red;">Please enter a valid odometer reading</div>';
+      const currentOdo = parseInt(document.getElementById('currentOdometer').value, 10);
+      if (!Number.isFinite(currentOdo) || currentOdo <= 0) {
+        document.getElementById('odometerStatus').innerHTML = '<div class="danger">Please enter a valid odometer reading.</div>';
         return;
       }
 
-      const today = new Date();
-      const daysIntoLease = Math.floor((today - LEASE_START) / (1000 * 60 * 60 * 24));
-      const allowedMilesSoFar = Math.floor(daysIntoLease * DAILY_ALLOWANCE);
-      const currentAllowedOdometer = STARTING_ODO + allowedMilesSoFar;
-      
-      const difference = currentOdo - currentAllowedOdometer;
+      const s = leaseDayStats(new Date());
+      const allowedOdo = s.currentAllowedOdometer;
+
+      const difference = currentOdo - allowedOdo;
       const milesUsed = currentOdo - STARTING_ODO;
       const milesRemaining = TOTAL_MILES - milesUsed;
 
-      let statusHtml = '<div style="margin-top: 10px;">';
-      
-      if (difference <= 0) {
-        statusHtml += `<div class="good">✅ You're ${Math.abs(difference)} miles under your allowance.</div>`;
-      } else {
-        statusHtml += `<div class="warning">⚠️ You're ${difference} miles over your current allowance.</div>`;
-      }
-      
-      statusHtml += `<div style="margin-top: 10px;">
-        <strong>Summary:</strong><br>
-        • Miles used: ${milesUsed.toLocaleString()}<br>
-        • Miles remaining: ${milesRemaining.toLocaleString()}<br>
-        • Daily allowance remaining: ${(milesRemaining / Math.max(1, Math.floor((LEASE_END - today) / (1000 * 60 * 60 * 24)))).toFixed(1)} miles/day
-      </div>`;
+      let html = '<div style="margin-top:6px;">';
+      if (difference <= 0) html += `<div class="good">✅ ${Math.abs(difference).toLocaleString()} miles under your allowance.</div>`;
+      else html += `<div class="warning">⚠️ ${difference.toLocaleString()} miles over your current allowance.</div>`;
 
-      document.getElementById('odometerStatus').innerHTML = statusHtml;
+      const daysRemain = Math.max(1, s.daysRemaining);
+      html += `
+        <div class="sub" style="margin-top:10px;">
+          <b>Summary</b><br>
+          • Miles used: <b>${milesUsed.toLocaleString()}</b><br>
+          • Miles remaining: <b>${milesRemaining.toLocaleString()}</b><br>
+          • Target pace from today: <b>${(milesRemaining / daysRemain).toFixed(1)}</b> miles/day
+        </div>
+      `;
+      html += '</div>';
+
+      document.getElementById('odometerStatus').innerHTML = html;
     }
 
     function calculateSavings() {
-      const daysNotDriving = parseInt(document.getElementById('daysNotDriving').value) || 0;
+      const daysNotDriving = parseInt(document.getElementById('daysNotDriving').value, 10) || 0;
       const milesSaved = Math.floor(daysNotDriving * DAILY_ALLOWANCE);
-      
-      document.getElementById('savingsResult').innerHTML = 
-        `<div style="margin-top: 10px; color: #4CAF50; font-weight: bold;">
-          💰 You'll save approximately ${milesSaved} miles!<br>
-          <small>This gives you ${milesSaved} extra miles to use later in your lease.</small>
-        </div>`;
+
+      document.getElementById('savingsResult').innerHTML =
+        `<div class="good">💰 Save ~${milesSaved.toLocaleString()} miles</div>
+         <div class="sub">That’s extra buffer you can use later.</div>`;
     }
 
     function calculateTripAllowance() {
-      const currentOdo = parseInt(document.getElementById('tripCurrentOdo').value);
-      if (!currentOdo) {
-        document.getElementById('tripResult').innerHTML = '<div style="color: red;">Please enter your current odometer reading</div>';
+      const currentOdo = parseInt(document.getElementById('tripCurrentOdo').value, 10);
+      if (!Number.isFinite(currentOdo) || currentOdo <= 0) {
+        document.getElementById('tripResult').innerHTML = '<div class="danger">Enter your current odometer reading.</div>';
         return;
       }
 
-      const today = new Date();
-      const daysRemaining = Math.floor((LEASE_END - today) / (1000 * 60 * 60 * 24));
+      const s = leaseDayStats(new Date());
+      const daysRemaining = Math.max(1, s.daysRemaining);
       const milesUsed = currentOdo - STARTING_ODO;
       const totalMilesRemaining = TOTAL_MILES - milesUsed;
-      const dailyAllowanceRemaining = totalMilesRemaining / Math.max(1, daysRemaining);
-      
-      const safeRoadTripMiles = Math.floor(totalMilesRemaining * 0.8);
-      
-      let resultHtml = '<div style="margin-top: 10px;">';
-      
-      if (totalMilesRemaining > 0) {
-        resultHtml += `<div style="color: #4CAF50; font-weight: bold;">
-          🛣️ Road Trip Budget: Up to ${safeRoadTripMiles.toLocaleString()} miles<br>
-        </div>
-        <div style="margin-top: 10px; font-size: 14px;">
-          <strong>Breakdown:</strong><br>
-          • Total miles remaining: ${totalMilesRemaining.toLocaleString()}<br>
-          • Recommended daily driving after trip: ${dailyAllowanceRemaining.toFixed(1)} miles/day<br>
-          • Days remaining in lease: ${daysRemaining}<br>
-          <small><em>Conservative estimate uses 80% of remaining allowance to leave buffer for daily driving.</em></small>
-        </div>`;
-      } else {
-        resultHtml += '<div class="warning">⚠️ You have already exceeded your total lease mileage allowance.</div>';
+
+      if (totalMilesRemaining <= 0) {
+        document.getElementById('tripResult').innerHTML = '<div class="warning">⚠️ You’ve already exceeded your total lease allowance.</div>';
+        return;
       }
-      
-      resultHtml += '</div>';
-      document.getElementById('tripResult').innerHTML = resultHtml;
+
+      const dailyAllowanceRemaining = totalMilesRemaining / daysRemaining;
+      const safeRoadTripMiles = Math.floor(totalMilesRemaining * 0.8);
+
+      document.getElementById('tripResult').innerHTML =
+        `<div class="good">🛣️ Road trip budget: up to <b>${safeRoadTripMiles.toLocaleString()}</b> miles</div>
+         <div class="sub" style="margin-top:8px;">
+           • Total miles remaining: <b>${totalMilesRemaining.toLocaleString()}</b><br>
+           • Days remaining: <b>${daysRemaining.toLocaleString()}</b><br>
+           • Recommended pace after trip: <b>${dailyAllowanceRemaining.toFixed(1)}</b> miles/day<br>
+           <em>Uses 80% of remaining miles to keep a buffer.</em>
+         </div>`;
     }
 
     function calculateOverageCost() {
-      const currentOdo = parseInt(document.getElementById('overageOdometer').value);
-      if (!currentOdo) {
-        document.getElementById('overageResult').innerHTML = '<div style="color: red;">Enter a valid odometer</div>';
+      const currentOdo = parseInt(document.getElementById('overageOdometer').value, 10);
+      if (!Number.isFinite(currentOdo) || currentOdo <= 0) {
+        document.getElementById('overageResult').innerHTML = '<div class="danger">Enter a valid odometer reading.</div>';
         return;
       }
+
       const milesUsed = currentOdo - STARTING_ODO;
       const overMiles = milesUsed - TOTAL_MILES;
 
       if (overMiles > 0) {
-        const overCost = (overMiles * OVERAGE_COST_PER_MILE).toFixed(2);
+        const cost = (overMiles * OVERAGE_COST_PER_MILE).toFixed(2);
         document.getElementById('overageResult').innerHTML =
-          `<div class="warning">⚠️ You're ${overMiles.toLocaleString()} miles over! 
-          That's an estimated <strong>$${overCost}</strong> in lease-end charges.</div>`;
+          `<div class="warning">⚠️ ${overMiles.toLocaleString()} miles over → est. <b>$${cost}</b> at lease-end.</div>`;
       } else {
         document.getElementById('overageResult').innerHTML =
-          `<div class="good">✅ No overage yet. You still have ${(TOTAL_MILES - milesUsed).toLocaleString()} miles left.</div>`;
+          `<div class="good">✅ No overage. Remaining: <b>${(TOTAL_MILES - milesUsed).toLocaleString()}</b> miles.</div>`;
       }
     }
 
     function forecastMileage() {
       const avgDailyMiles = parseFloat(document.getElementById('avgDailyMiles').value);
-      if (!avgDailyMiles) {
-        document.getElementById('forecastResult').innerHTML = '<div style="color: red;">Enter valid daily miles</div>';
+      if (!Number.isFinite(avgDailyMiles) || avgDailyMiles <= 0) {
+        document.getElementById('forecastResult').innerHTML = '<div class="danger">Enter a valid avg miles/day.</div>';
         return;
       }
-      const today = new Date();
-      const daysRemaining = Math.floor((LEASE_END - today) / (1000 * 60 * 60 * 24));
-      const milesProjected = avgDailyMiles * daysRemaining;
-      
-      const daysIntoLease = Math.floor((today - LEASE_START) / (1000 * 60 * 60 * 24));
-      const milesUsed = avgDailyMiles * daysIntoLease;
-      const projectedTotal = STARTING_ODO + milesUsed + milesProjected;
 
-      const overMiles = projectedTotal - (STARTING_ODO + TOTAL_MILES);
-      let result = `<div style="margin-top:10px">📈 Projected final odometer: ${projectedTotal.toLocaleString()} miles<br>`;
-      
+      const s = leaseDayStats(new Date());
+      const daysInto = Math.max(0, s.daysIntoLease);
+      const daysRemaining = Math.max(0, s.daysRemaining);
+
+      // Simple projection using avgDailyMiles across entire lease (past + future)
+      const projectedTotal = STARTING_ODO + (avgDailyMiles * (daysInto + daysRemaining));
+      const allowedFinal = STARTING_ODO + TOTAL_MILES;
+      const overMiles = projectedTotal - allowedFinal;
+
+      let html = `<div class="sub" style="margin-top:6px;">📈 Projected final odometer: <b>${Math.round(projectedTotal).toLocaleString()}</b> miles<br>`;
       if (overMiles > 0) {
-        const overCost = (overMiles * OVERAGE_COST_PER_MILE).toFixed(2);
-        result += `<span class="warning">⚠️ At this pace, you'll be ${overMiles.toLocaleString()} miles over 
-                  (~$${overCost}).</span>`;
+        const cost = (overMiles * OVERAGE_COST_PER_MILE).toFixed(2);
+        html += `<span class="warning">⚠️ Pace is +${Math.round(overMiles).toLocaleString()} miles over (~$${cost}).</span>`;
       } else {
-        result += `<span class="good">✅ You'll finish under by ${Math.abs(overMiles).toLocaleString()} miles.</span>`;
+        html += `<span class="good">✅ Pace finishes ${Math.abs(Math.round(overMiles)).toLocaleString()} miles under.</span>`;
       }
-      result += '</div>';
-
-      document.getElementById('forecastResult').innerHTML = result;
+      html += `</div>`;
+      document.getElementById('forecastResult').innerHTML = html;
     }
 
-    // Initialize display
-    updateDisplay();
-    updateMileageHistory();
-    drawDeviationChart();
+    // ---------- init ----------
+    function init(){
+      wireSync();
+
+      // Load last recorded mileage into inputs for convenience
+      const history = getMileageHistory();
+      if (history.length){
+        const last = history[history.length-1];
+        const v = String(last.actualMileage || '');
+        document.getElementById('masterOdometer').value = v;
+        setAllOdoValues(v, 'masterOdometer');
+      }
+
+      updateDisplay();
+      updateMileageHistory();
+      drawDeviationChart();
+    }
+
+    init();
   </script>
 </body>
 </html>
