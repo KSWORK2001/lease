@@ -4,445 +4,491 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lease Mileage Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=DM+Mono:wght@400;500&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root{
-      /* Duo-tone dark glass */
-      --bg0:#070A12;
-      --bg1:#0B1020;
-      --card: rgba(255,255,255,0.06);
-      --card2: rgba(255,255,255,0.08);
-      --stroke: rgba(255,255,255,0.10);
-      --stroke2: rgba(255,255,255,0.14);
-      --text:#E8ECFF;
-      --muted:#A9B2D6;
-      --good:#49D17D;
-      --warn:#FFB020;
-      --info:#6BB6FF;
-      --danger:#FF5C6A;
-
-      --shadow: 0 18px 60px rgba(0,0,0,.45);
-      --radius: 18px;
+      /* Instrument-cluster on warm paper */
+      --paper:#EDE6D6;
+      --paper-2:#E4DAC6;
+      --ink:#1C1A17;
+      --ink-soft:#4A453C;
+      --line:#1C1A17;
+      --rule: rgba(28,26,23,0.14);
+      --amber:#C8521E;       /* warning lamp */
+      --amber-2:#E0732C;
+      --green:#3F6B3A;       /* on-track lamp */
+      --green-2:#5B8F4F;
+      --blue:#2C4A6B;        /* under / cool */
+      --red:#A32D27;         /* danger */
+      --gauge:#15130F;       /* dark gauge face */
+      --gauge-ink:#F3ECDC;
+      --shadow: 6px 6px 0 rgba(28,26,23,0.9);
+      --shadow-soft: 0 10px 24px rgba(28,26,23,0.14);
     }
 
     *{box-sizing:border-box}
+    html{ -webkit-text-size-adjust:100%; }
     body{
       margin:0;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      color:var(--text);
-      background:
-        radial-gradient(1200px 800px at 20% 10%, rgba(107,182,255,.22), transparent 55%),
-        radial-gradient(900px 700px at 80% 30%, rgba(73,209,125,.18), transparent 55%),
-        linear-gradient(160deg, var(--bg0), var(--bg1));
+      font-family:"Spline Sans Mono", ui-monospace, monospace;
+      color:var(--ink);
+      background-color:var(--paper);
+      background-image:
+        repeating-linear-gradient(0deg, rgba(28,26,23,0.035) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(90deg, rgba(28,26,23,0.035) 0 1px, transparent 1px 28px),
+        radial-gradient(1200px 700px at 85% -5%, rgba(200,82,30,0.10), transparent 60%);
       min-height:100vh;
-      padding: 18px;
+      padding: clamp(14px, 3vw, 34px);
     }
 
-    .wrap{
-      max-width: 1040px;
-      margin: 0 auto;
-    }
+    .wrap{ max-width: 1080px; margin: 0 auto; }
 
-    .topbar{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-      margin-bottom: 14px;
-    }
-
-    h1{
-      margin:0;
-      font-size: clamp(20px, 3.2vw, 34px);
-      letter-spacing:.2px;
-      font-weight: 800;
-    }
-
-    .pill{
-      display:flex;
-      align-items:center;
-      gap:10px;
-      padding: 10px 12px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid var(--stroke);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 10px 30px rgba(0,0,0,.25);
-      color: var(--muted);
-      font-size: 13px;
-      user-select:none;
-    }
-
-    .container{
-      border-radius: var(--radius);
-      padding: 18px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
-      border: 1px solid var(--stroke);
-      backdrop-filter: blur(14px);
+    /* ---------- Masthead ---------- */
+    .masthead{
+      border: 2.5px solid var(--line);
+      background: var(--paper);
       box-shadow: var(--shadow);
-      overflow: hidden;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow:hidden;
+    }
+    .masthead::before{
+      content:"";
+      position:absolute; inset:6px;
+      border:1px solid var(--rule);
+      pointer-events:none;
+    }
+    .mh-top{
+      display:flex; align-items:flex-end; justify-content:space-between;
+      gap:14px; flex-wrap:wrap;
+    }
+    .kicker{
+      font-family:"DM Mono", monospace;
+      text-transform:uppercase; letter-spacing:.42em;
+      font-size:11px; color:var(--ink-soft);
+      margin:0 0 6px 0;
+    }
+    h1{
+      font-family:"Bricolage Grotesque", sans-serif;
+      font-weight:800;
+      font-size: clamp(28px, 6vw, 54px);
+      line-height:.92;
+      margin:0;
+      letter-spacing:-.02em;
+    }
+    .vin-strip{
+      font-family:"DM Mono", monospace;
+      font-size:11px; letter-spacing:.18em; text-transform:uppercase;
+      color:var(--ink-soft);
+      text-align:right;
+    }
+    .vin-strip b{ color:var(--ink); }
+    .mh-rule{
+      height:2px; background:var(--line); margin:14px 0 0;
+      position:relative;
+    }
+    .mh-rule::after{
+      content:""; position:absolute; left:0; right:0; top:4px; height:1px;
+      background:var(--rule);
     }
 
-    .grid{
-      display:grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
+    /* ---------- Layout ---------- */
+    .grid{ display:grid; grid-template-columns:1fr; gap:18px; }
+    @media (min-width: 900px){ .grid{ grid-template-columns: 1.08fr .92fr; } }
+    .col{ display:grid; gap:18px; align-content:start; }
+
+    .panel{
+      border:2px solid var(--line);
+      background:var(--paper);
+      box-shadow: var(--shadow);
+      padding:18px;
     }
-    @media (min-width: 860px){
-      .grid{ grid-template-columns: 1.1fr .9fr; }
+    .panel.flush{ padding:0; overflow:hidden; }
+
+    .panel-head{
+      display:flex; align-items:center; gap:10px;
+      border-bottom:2px solid var(--line);
+      padding:12px 16px;
+      background:var(--paper-2);
+    }
+    .panel-head .num{
+      font-family:"DM Mono", monospace;
+      font-size:11px; letter-spacing:.12em;
+      border:1.5px solid var(--line);
+      padding:2px 7px;
+    }
+    .panel-head h3{
+      font-family:"Bricolage Grotesque", sans-serif;
+      font-weight:700; font-size:15px; letter-spacing:.01em;
+      text-transform:uppercase; margin:0;
+    }
+    .panel-body{ padding:16px; }
+
+    .sub{ color:var(--ink-soft); font-size:12.5px; line-height:1.55; }
+
+    /* spec list */
+    .spec{ display:grid; gap:0; font-size:13px; }
+    .spec div{
+      display:flex; justify-content:space-between; gap:12px;
+      padding:9px 0; border-bottom:1px dashed var(--rule);
+    }
+    .spec div:last-child{ border-bottom:0; }
+    .spec .lbl{ color:var(--ink-soft); text-transform:uppercase; letter-spacing:.08em; font-size:11px; }
+    .spec .val{ font-weight:600; font-variant-numeric:tabular-nums; }
+
+    /* ---------- Hero odometer ---------- */
+    .odo-hero{
+      background:var(--gauge);
+      color:var(--gauge-ink);
+      padding:22px 20px 20px;
+      position:relative;
+    }
+    .odo-hero::after{
+      content:""; position:absolute; inset:0;
+      background:repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 4px);
+      pointer-events:none;
+    }
+    .odo-label{
+      font-family:"DM Mono", monospace; text-transform:uppercase;
+      letter-spacing:.34em; font-size:10.5px; color:rgba(243,236,220,.6);
+      margin-bottom:14px;
+    }
+    .odo-reels{
+      display:flex; gap:5px; align-items:center; justify-content:center;
+      flex-wrap:nowrap;
+    }
+    .reel{
+      font-family:"Spline Sans Mono", monospace; font-weight:600;
+      font-size:clamp(30px, 8vw, 52px);
+      line-height:1;
+      background:linear-gradient(180deg,#000 0%, #2a2620 48%, #000 52%, #2a2620 100%);
+      color:#F3ECDC;
+      border:1px solid #000;
+      border-radius:3px;
+      padding:10px 4px;
+      min-width:.74em;
+      text-align:center;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,.7), inset 0 -2px 4px rgba(0,0,0,.7);
+      text-shadow:0 1px 1px rgba(0,0,0,.8);
+    }
+    .reel.unit{
+      background:linear-gradient(180deg,#5a1f0c,#7a2a10);
+      color:#FFE6D2;
+    }
+    .odo-foot{
+      margin-top:14px; text-align:center;
+      font-family:"DM Mono", monospace; font-size:11px;
+      letter-spacing:.06em; color:rgba(243,236,220,.65);
     }
 
-    .card{
-      border-radius: var(--radius);
-      background: linear-gradient(180deg, var(--card2), var(--card));
-      border: 1px solid var(--stroke);
-      backdrop-filter: blur(14px);
-      box-shadow: 0 10px 40px rgba(0,0,0,.25);
-      padding: 16px;
+    /* ---------- Gauges row ---------- */
+    .gauges{ display:grid; grid-template-columns:repeat(2,1fr); gap:0; }
+    .gauges .cell{
+      padding:16px; border-right:1px solid var(--rule); border-bottom:1px solid var(--rule);
     }
-    .card h3, .card h2{
-      margin: 0 0 10px 0;
+    .gauges .cell:nth-child(2n){ border-right:0; }
+    .gauges .cell:nth-last-child(-n+2){ border-bottom:0; }
+    .cell .k{
+      font-family:"DM Mono", monospace; text-transform:uppercase;
+      letter-spacing:.14em; font-size:10px; color:var(--ink-soft); margin-bottom:6px;
     }
-    .sub{
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.45;
+    .cell .v{
+      font-family:"Bricolage Grotesque", sans-serif; font-weight:800;
+      font-size:clamp(20px,4vw,28px); line-height:1; font-variant-numeric:tabular-nums;
+    }
+    .cell .v small{ font-size:12px; font-weight:600; color:var(--ink-soft); }
+
+    /* ---------- Dials (tach style) ---------- */
+    .dials{ display:flex; gap:18px; flex-wrap:wrap; justify-content:space-around; padding:6px 0 2px; }
+    .dial{ text-align:center; flex:1 1 130px; min-width:120px; }
+    .dial svg{ width:100%; max-width:160px; height:auto; display:block; margin:0 auto; }
+    .dial .cap{
+      font-family:"DM Mono", monospace; text-transform:uppercase;
+      letter-spacing:.16em; font-size:10px; color:var(--ink-soft); margin-top:6px;
+    }
+    .dial-num{
+      font-family:"Bricolage Grotesque", sans-serif; font-weight:800; font-size:14px;
     }
 
-    .info{
-      border-left: 4px solid var(--info);
-    }
-
-    .stats{
-      display:grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .stat{
-      padding: 12px;
-      border-radius: 14px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid var(--stroke);
-    }
-    .stat .k{
-      color: var(--muted);
-      font-size: 12px;
-      margin-bottom: 6px;
-    }
-    .stat .v{
-      font-size: 18px;
-      font-weight: 800;
-    }
-
-    .row{
-      display:flex;
-      flex-wrap:wrap;
-      align-items:center;
-      gap: 10px;
-    }
+    /* ---------- Inputs / buttons ---------- */
+    .field-row{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+    label.inline{ font-size:12px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.06em; }
 
     input[type="number"]{
-      width: 160px;
-      max-width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--stroke2);
-      background: rgba(0,0,0,0.25);
-      color: var(--text);
-      outline: none;
+      font-family:"Spline Sans Mono", monospace;
+      width:170px; max-width:100%;
+      padding:11px 12px;
+      border:2px solid var(--line);
+      background:var(--paper);
+      color:var(--ink);
+      outline:none;
+      font-size:15px;
+      font-variant-numeric:tabular-nums;
+      box-shadow: inset 2px 2px 0 rgba(28,26,23,0.06);
     }
-    input[type="number"]::placeholder{ color: rgba(169,178,214,.65) }
+    input[type="number"]::placeholder{ color:rgba(74,69,60,.55); }
     input[type="number"]:focus{
-      border-color: rgba(107,182,255,.55);
-      box-shadow: 0 0 0 4px rgba(107,182,255,.12);
+      border-color:var(--amber);
+      box-shadow: inset 2px 2px 0 rgba(200,82,30,0.12), 0 0 0 3px rgba(200,82,30,0.18);
     }
 
     button{
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.12);
-      background: rgba(255,255,255,0.08);
-      color: var(--text);
-      cursor: pointer;
-      transition: transform .08s ease, background .15s ease, border-color .15s ease;
+      font-family:"DM Mono", monospace;
+      text-transform:uppercase; letter-spacing:.1em; font-size:12px; font-weight:500;
+      padding:11px 16px;
+      border:2px solid var(--line);
+      background:var(--paper);
+      color:var(--ink);
+      cursor:pointer;
+      box-shadow:3px 3px 0 var(--line);
+      transition:transform .06s ease, box-shadow .06s ease, background .12s ease;
     }
-    button:hover{
-      background: rgba(255,255,255,0.12);
-      border-color: rgba(255,255,255,0.18);
-    }
-    button:active{ transform: translateY(1px); }
+    button:hover{ background:var(--paper-2); }
+    button:active{ transform:translate(3px,3px); box-shadow:0 0 0 var(--line); }
+    .btn-primary{ background:var(--amber); color:#FFF3EA; border-color:var(--line); }
+    .btn-primary:hover{ background:var(--amber-2); }
+    .btn-danger{ background:var(--paper); color:var(--red); border-color:var(--red); box-shadow:3px 3px 0 var(--red); }
 
-    .btn-primary{
-      background: linear-gradient(180deg, rgba(73,209,125,.24), rgba(73,209,125,.10));
-      border-color: rgba(73,209,125,.28);
-    }
-    .btn-danger{
-      background: linear-gradient(180deg, rgba(255,92,106,.22), rgba(255,92,106,.10));
-      border-color: rgba(255,92,106,.28);
+    .synced{
+      font-family:"DM Mono", monospace; font-size:11px; color:var(--green);
+      letter-spacing:.04em;
     }
 
-    .result{
-      text-align:center;
-      padding: 16px;
-      border-radius: var(--radius);
-      background: linear-gradient(180deg, rgba(73,209,125,.14), rgba(255,255,255,.04));
-      border: 1px solid rgba(73,209,125,.25);
+    /* result lamps */
+    .lamp{
+      border-left:5px solid var(--ink);
+      padding:9px 12px; margin-top:6px;
+      background:var(--paper-2);
+      font-size:13px; line-height:1.5;
     }
-    .result .big{
-      font-size: clamp(22px, 4vw, 34px);
-      font-weight: 900;
-      margin: 6px 0 4px 0;
+    .lamp.good{ border-color:var(--green); }
+    .lamp.warn{ border-color:var(--amber); }
+    .lamp.bad{ border-color:var(--red); }
+    .good{ color:var(--green); font-weight:600; }
+    .warning{ color:var(--amber); font-weight:600; }
+    .danger{ color:var(--red); font-weight:600; }
+
+    /* ---------- Tool blocks ---------- */
+    .tool{ padding:14px 16px; border-bottom:1px dashed var(--rule); }
+    .tool:last-child{ border-bottom:0; }
+    .tool h4{
+      font-family:"Bricolage Grotesque", sans-serif; font-weight:700;
+      text-transform:uppercase; letter-spacing:.04em; font-size:13px; margin:0 0 10px;
+      display:flex; align-items:center; gap:8px;
+    }
+    .tool h4 .tag{
+      font-family:"DM Mono", monospace; font-size:10px; letter-spacing:.1em;
+      border:1.5px solid var(--line); padding:1px 6px; color:var(--ink-soft);
     }
 
-    .progress{
-      display:grid;
-      gap: 10px;
+    /* ---------- History ledger ---------- */
+    .ledger-item{
+      display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:baseline;
+      padding:11px 0; border-bottom:1px dashed var(--rule);
+      font-size:13px; font-variant-numeric:tabular-nums;
     }
-    .bar{
-      height: 14px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid var(--stroke);
-      overflow:hidden;
-      position: relative;
-    }
-    .fill{
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      display:flex;
-      align-items:center;
-      justify-content:flex-end;
-      padding-right: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      color: rgba(0,0,0,.55);
-    }
-    .fill-time{
-      background: linear-gradient(90deg, rgba(107,182,255,.9), rgba(107,182,255,.35));
-    }
-    .fill-miles{
-      background: linear-gradient(90deg, rgba(73,209,125,.9), rgba(73,209,125,.35));
-    }
+    .ledger-item:last-child{ border-bottom:0; }
+    .ledger-date{ font-family:"DM Mono", monospace; letter-spacing:.06em; }
+    .ledger-vals span{ margin-left:10px; }
 
-    .good{ color: var(--good); font-weight: 800; }
-    .warning{ color: var(--warn); font-weight: 800; }
-    .danger{ color: var(--danger); font-weight: 800; }
-
-    .history-item{
-      background: rgba(255,255,255,0.05);
-      border: 1px solid var(--stroke);
-      padding: 10px 12px;
-      border-radius: 14px;
-      font-size: 13px;
-      margin: 8px 0;
-      display:flex;
-      flex-wrap:wrap;
-      gap: 8px;
-      justify-content:space-between;
-      align-items:center;
-    }
-    .history-left{ color: var(--muted); }
-    .history-right{ font-variant-numeric: tabular-nums; }
-
-    /* Chart */
-    .chart-wrap{
-      width: 100%;
-      border-radius: var(--radius);
-      border: 1px solid var(--stroke);
-      background: rgba(0,0,0,0.20);
-      overflow:hidden;
-    }
-    canvas{
-      display:block;
-      width: 100%;
-      height: 280px;
-    }
-    @media (max-width: 520px){
-      canvas{ height: 230px; }
-      input[type="number"]{ width: 100%; }
-    }
-
+    /* ---------- Chart ---------- */
+    .chart-wrap{ border:2px solid var(--line); background:var(--gauge); }
+    canvas{ display:block; width:100%; height:300px; }
+    @media (max-width:520px){ canvas{ height:240px; } input[type="number"]{ width:100%; } }
     .legend{
-      margin-top: 10px;
-      font-size: 12px;
-      color: var(--muted);
-      display:flex;
-      flex-wrap:wrap;
-      gap: 14px;
-      align-items:center;
+      margin-top:12px; font-size:11px; color:var(--ink-soft);
+      font-family:"DM Mono", monospace; letter-spacing:.04em;
+      display:flex; flex-wrap:wrap; gap:16px; align-items:center;
     }
-    .dot{
-      display:inline-block;
-      width:10px;height:10px;border-radius:999px;
-      margin-right:6px;
-      vertical-align:middle;
+    .swatch{ display:inline-block; width:14px; height:8px; margin-right:6px; vertical-align:middle; border:1px solid var(--line); }
+
+    .footnote{
+      font-family:"DM Mono", monospace; font-size:11px; color:var(--ink-soft);
+      letter-spacing:.03em; line-height:1.6; padding:14px 16px; border-top:2px solid var(--line);
+      background:var(--paper-2);
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="topbar">
-      <h1>🚗 Lease Mileage Tracker</h1>
-      <div class="pill">
-        <span>📅 Lease: Aug 2, 2025 → Aug 2, 2027</span>
-        <span style="opacity:.6">•</span>
-        <span>24,000 mi total</span>
+
+    <!-- Masthead -->
+    <header class="masthead">
+      <div class="mh-top">
+        <div>
+          <p class="kicker">Vehicle Lease · Mileage Logbook</p>
+          <h1>Mileage<br>Tracker</h1>
+        </div>
+        <div class="vin-strip">
+          TERM&nbsp;&nbsp;<b>02 AUG 2025 → 02 AUG 2027</b><br>
+          ALLOWANCE&nbsp;&nbsp;<b>24,000 MI</b> · <b>12K / YR</b><br>
+          RATE&nbsp;&nbsp;<b>$0.25 / OVERAGE MI</b>
+        </div>
       </div>
-    </div>
+      <div class="mh-rule"></div>
+    </header>
 
-    <div class="container">
-      <div class="grid">
-        <!-- Left column -->
-        <div style="display:grid; gap:14px;">
-          <div class="card info">
-            <h3>Lease Details</h3>
-            <div class="sub">
-              • Annual allowance: <b>12,000 miles/year</b><br />
-              • Total allowed miles: <b>24,000</b><br />
-              • Starting odometer: <b>15 miles</b><br />
-              • Overage cost: <b>$0.25</b> per mile
+    <div class="grid">
+      <!-- LEFT COLUMN -->
+      <div class="col">
+
+        <!-- Hero odometer -->
+        <section class="panel flush">
+          <div class="odo-hero">
+            <div class="odo-label">◉ Allowed Odometer — Today</div>
+            <div class="odo-reels" id="odoReels"><!-- reels injected --></div>
+            <div class="odo-foot" id="currentAllowance">—</div>
+          </div>
+        </section>
+
+        <!-- At a glance gauges -->
+        <section class="panel flush">
+          <div class="panel-head">
+            <span class="num">01</span><h3>At a Glance</h3>
+          </div>
+          <div class="gauges">
+            <div class="cell"><div class="k">Today</div><div class="v" id="currentDate" style="font-size:18px">—</div></div>
+            <div class="cell"><div class="k">% of Term Complete</div><div class="v" id="percentComplete">—</div></div>
+            <div class="cell"><div class="k">Days Into Lease</div><div class="v" id="daysIntoLease">—</div></div>
+            <div class="cell"><div class="k">Days Remaining</div><div class="v" id="daysRemaining">—</div></div>
+          </div>
+          <!-- Dials -->
+          <div class="panel-body" style="border-top:1px solid var(--rule)">
+            <div class="dials">
+              <div class="dial">
+                <svg viewBox="0 0 120 120" id="dialTimeSvg" aria-hidden="true">
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(28,26,23,0.12)" stroke-width="12"/>
+                  <circle id="dialTime" cx="60" cy="60" r="50" fill="none" stroke="#2C4A6B" stroke-width="12"
+                          stroke-linecap="butt" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                  <text x="60" y="66" text-anchor="middle" class="dial-num" id="dialTimeText" fill="#1C1A17">0%</text>
+                </svg>
+                <div class="cap">Time Elapsed</div>
+              </div>
+              <div class="dial">
+                <svg viewBox="0 0 120 120" id="dialMilesSvg" aria-hidden="true">
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(28,26,23,0.12)" stroke-width="12"/>
+                  <circle id="dialMiles" cx="60" cy="60" r="50" fill="none" stroke="#3F6B3A" stroke-width="12"
+                          stroke-linecap="butt" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                  <text x="60" y="66" text-anchor="middle" class="dial-num" id="dialMilesText" fill="#1C1A17">0%</text>
+                </svg>
+                <div class="cap">Allowance Used</div>
+              </div>
             </div>
           </div>
+        </section>
 
-          <div class="card">
-            <h3>At-a-glance</h3>
-            <div class="stats">
-              <div class="stat">
-                <div class="k">Today</div>
-                <div class="v" id="currentDate">—</div>
-              </div>
-              <div class="stat">
-                <div class="k">Days into lease</div>
-                <div class="v" id="daysIntoLease">—</div>
-              </div>
-              <div class="stat">
-                <div class="k">Days remaining</div>
-                <div class="v" id="daysRemaining">—</div>
-              </div>
-              <div class="stat">
-                <div class="k">% complete</div>
-                <div class="v" id="percentComplete">—</div>
-              </div>
-            </div>
-
-            <div style="height:12px"></div>
-
-            <div class="progress">
-              <div class="sub"><b>Time progress</b></div>
-              <div class="bar"><div id="daysProgress" class="fill fill-time"></div></div>
-
-              <div class="sub"><b>Mileage allowance progress</b></div>
-              <div class="bar"><div id="milesProgress" class="fill fill-miles"></div></div>
-            </div>
+        <!-- Master input -->
+        <section class="panel flush">
+          <div class="panel-head">
+            <span class="num">02</span><h3>Log Your Odometer</h3>
           </div>
-
-          <div class="result">
-            <div class="sub"><b>Current mileage allowance (odometer)</b></div>
-            <div class="big" id="currentAllowance">—</div>
-            <div class="sub">Your odometer should be at or below this number today.</div>
-          </div>
-
-          <div class="card">
-            <h3>📌 One odometer input (auto-fills everywhere)</h3>
-            <div class="sub" style="margin-bottom:10px;">
-              Type your odometer once below — it will populate Track/Check/Trip/Overage fields.
-            </div>
-            <div class="row">
+          <div class="panel-body">
+            <p class="sub" style="margin:0 0 12px">Enter your reading once — it propagates to every calculator below.</p>
+            <div class="field-row">
               <input type="number" id="masterOdometer" placeholder="e.g. 2500" inputmode="numeric" />
-              <button class="btn-primary" onclick="copyMasterToAll()">Apply to all inputs</button>
-              <span class="sub" id="syncNote"></span>
+              <button class="btn-primary" onclick="copyMasterToAll()">Apply to all</button>
+              <span class="synced" id="syncNote"></span>
             </div>
-          </div>
-
-          <div class="card">
-            <h3>📈 Track your actual mileage</h3>
-            <div class="row" style="margin-top:10px;">
-              <label class="sub" for="actualOdometer">Current odometer:</label>
+            <div class="field-row" style="margin-top:14px">
+              <label class="inline" for="actualOdometer">Record reading:</label>
               <input type="number" id="actualOdometer" placeholder="e.g. 2500" inputmode="numeric" />
-              <button class="btn-primary" onclick="recordMileage()">Record</button>
+              <button class="btn-primary" onclick="recordMileage()">Stamp record</button>
             </div>
-            <div id="recordStatus" style="margin-top:10px;"></div>
+            <div id="recordStatus" style="margin-top:12px;"></div>
           </div>
+        </section>
 
-          <div class="card">
-            <h3>📉 Actual vs Expected Deviation</h3>
-            <div class="chart-wrap">
-              <canvas id="deviationChart"></canvas>
-            </div>
+        <!-- Chart -->
+        <section class="panel flush">
+          <div class="panel-head">
+            <span class="num">03</span><h3>Actual vs Expected</h3>
+          </div>
+          <div class="panel-body">
+            <div class="chart-wrap"><canvas id="deviationChart"></canvas></div>
             <div class="legend">
-              <span><span class="dot" style="background: var(--good)"></span>On track</span>
-              <span><span class="dot" style="background: var(--warn)"></span>Over allowance</span>
-              <span><span class="dot" style="background: var(--info)"></span>Under allowance</span>
+              <span><span class="swatch" style="background:#5B8F4F"></span>On track</span>
+              <span><span class="swatch" style="background:#E0732C"></span>Over allowance</span>
+              <span><span class="swatch" style="background:#6E97C2"></span>Under allowance</span>
             </div>
           </div>
+        </section>
 
-          <div class="card">
-            <h3>📝 Recent mileage records</h3>
+        <!-- History -->
+        <section class="panel flush">
+          <div class="panel-head">
+            <span class="num">04</span><h3>Logbook</h3>
+          </div>
+          <div class="panel-body">
             <div id="mileageHistory" class="sub">—</div>
-            <div class="row" style="margin-top:12px;">
-              <button class="btn-danger" onclick="clearHistory()">Clear history</button>
+            <div class="field-row" style="margin-top:14px;">
+              <button class="btn-danger" onclick="clearHistory()">Clear logbook</button>
             </div>
           </div>
-        </div>
+        </section>
+      </div>
 
-        <!-- Right column -->
-        <div style="display:grid; gap:14px;">
-          <div class="card">
-            <h3>🔧 Planning tools</h3>
-
-            <div style="margin-top:12px;">
-              <h4 style="margin:0 0 8px 0;">Current odometer check</h4>
-              <div class="row">
-                <input type="number" id="currentOdometer" placeholder="auto-filled" inputmode="numeric" />
-                <button onclick="checkCurrentMileage()">Check</button>
-              </div>
-              <div id="odometerStatus" style="margin-top:10px;"></div>
-            </div>
-
-            <div style="margin-top:16px;">
-              <h4 style="margin:0 0 8px 0;">Daily driving savings</h4>
-              <div class="row">
-                <span class="sub">If I don't drive for</span>
-                <input type="number" id="daysNotDriving" value="30" inputmode="numeric" />
-                <span class="sub">days, I’ll save</span>
-                <button onclick="calculateSavings()">Calculate</button>
-              </div>
-              <div id="savingsResult" style="margin-top:10px;"></div>
-            </div>
-
-            <div style="margin-top:16px;">
-              <h4 style="margin:0 0 8px 0;">Road trip planner</h4>
-              <div class="row">
-                <input type="number" id="tripCurrentOdo" placeholder="auto-filled" inputmode="numeric" />
-                <button onclick="calculateTripAllowance()">Trip miles available</button>
-              </div>
-              <div id="tripResult" style="margin-top:10px;"></div>
-            </div>
-
-            <div style="margin-top:16px;">
-              <h4 style="margin:0 0 8px 0;">Overage cost</h4>
-              <div class="row">
-                <input type="number" id="overageOdometer" placeholder="auto-filled" inputmode="numeric" />
-                <button onclick="calculateOverageCost()">Estimate</button>
-              </div>
-              <div id="overageResult" style="margin-top:10px;"></div>
-            </div>
-
-            <div style="margin-top:16px;">
-              <h4 style="margin:0 0 8px 0;">Projected mileage forecast</h4>
-              <div class="row">
-                <span class="sub">Avg miles/day</span>
-                <input type="number" id="avgDailyMiles" placeholder="e.g. 40" inputmode="numeric" />
-                <button onclick="forecastMileage()">Forecast</button>
-              </div>
-              <div id="forecastResult" style="margin-top:10px;"></div>
-            </div>
-
-            <div class="sub" style="margin-top:14px; opacity:.9;">
-              Tip: On phones the chart is now responsive + high-DPI scaled, and labels auto-thin to avoid the “weird” look.
-            </div>
+      <!-- RIGHT COLUMN -->
+      <div class="col">
+        <section class="panel flush">
+          <div class="panel-head">
+            <span class="num">05</span><h3>Planning Bay</h3>
           </div>
-        </div>
+
+          <div class="tool">
+            <h4><span class="tag">A</span>Odometer Check</h4>
+            <div class="field-row">
+              <input type="number" id="currentOdometer" placeholder="auto-filled" inputmode="numeric" />
+              <button onclick="checkCurrentMileage()">Check</button>
+            </div>
+            <div id="odometerStatus"></div>
+          </div>
+
+          <div class="tool">
+            <h4><span class="tag">B</span>Idle-Day Savings</h4>
+            <div class="field-row">
+              <label class="inline">No driving for</label>
+              <input type="number" id="daysNotDriving" value="30" inputmode="numeric" style="width:90px" />
+              <label class="inline">days</label>
+              <button onclick="calculateSavings()">Calculate</button>
+            </div>
+            <div id="savingsResult"></div>
+          </div>
+
+          <div class="tool">
+            <h4><span class="tag">C</span>Road Trip Budget</h4>
+            <div class="field-row">
+              <input type="number" id="tripCurrentOdo" placeholder="auto-filled" inputmode="numeric" />
+              <button onclick="calculateTripAllowance()">Miles available</button>
+            </div>
+            <div id="tripResult"></div>
+          </div>
+
+          <div class="tool">
+            <h4><span class="tag">D</span>Overage Estimate</h4>
+            <div class="field-row">
+              <input type="number" id="overageOdometer" placeholder="auto-filled" inputmode="numeric" />
+              <button onclick="calculateOverageCost()">Estimate cost</button>
+            </div>
+            <div id="overageResult"></div>
+          </div>
+
+          <div class="tool">
+            <h4><span class="tag">E</span>Pace Forecast</h4>
+            <div class="field-row">
+              <label class="inline">Avg mi/day</label>
+              <input type="number" id="avgDailyMiles" placeholder="e.g. 40" inputmode="numeric" style="width:110px" />
+              <button onclick="forecastMileage()">Forecast</button>
+            </div>
+            <div id="forecastResult"></div>
+          </div>
+
+          <div class="footnote">
+            SPEC SHEET · Starting odometer 15 mi · Daily allowance derived from full term · Records stored locally for 365 days · Chart auto-scales for mobile.
+          </div>
+        </section>
       </div>
     </div>
   </div>
@@ -499,7 +545,7 @@
         el.value = value;
       });
       const note = document.getElementById('syncNote');
-      if (note) note.textContent = value ? `Synced: ${Number(value).toLocaleString()} mi` : '';
+      if (note) note.textContent = value ? `✓ Synced ${Number(value).toLocaleString()} mi` : '';
     }
 
     function copyMasterToAll(){
@@ -513,7 +559,6 @@
         if (!el) return;
         el.addEventListener('input', () => {
           const v = el.value;
-          // whenever any is typed, mirror to all (including master)
           setAllOdoValues(v, id);
           document.getElementById('masterOdometer').value = v;
         });
@@ -532,6 +577,27 @@
       return { today, daysIntoLease, daysRemaining, percentComplete, allowedMilesSoFar, currentAllowedOdometer };
     }
 
+    // Render the mechanical odometer reels
+    function renderOdoReels(value){
+      const reels = document.getElementById('odoReels');
+      const str = Math.max(0, Math.round(value)).toLocaleString('en-US').replace(/,/g,'');
+      const padded = str.padStart(6, '0');
+      const lastIdx = padded.length - 1;
+      reels.innerHTML = padded.split('').map((d,i) =>
+        `<div class="reel${i===lastIdx ? ' unit' : ''}">${d}</div>`
+      ).join('');
+    }
+
+    // Set an SVG progress dial (r=50 -> circumference 314.16)
+    function setDial(circleId, textId, pct){
+      const C = 2 * Math.PI * 50;
+      const clamped = Math.min(100, Math.max(0, pct));
+      const circle = document.getElementById(circleId);
+      const text = document.getElementById(textId);
+      if (circle) circle.setAttribute('stroke-dashoffset', (C * (1 - clamped/100)).toFixed(2));
+      if (text) text.textContent = clamped.toFixed(0) + '%';
+    }
+
     function updateDisplay() {
       const s = leaseDayStats(new Date());
 
@@ -539,24 +605,21 @@
       document.getElementById('daysIntoLease').textContent = Math.max(0, s.daysIntoLease).toLocaleString();
       document.getElementById('daysRemaining').textContent = Math.max(0, s.daysRemaining).toLocaleString();
       document.getElementById('percentComplete').textContent = s.percentComplete.toFixed(1) + '%';
-      document.getElementById('currentAllowance').textContent = s.currentAllowedOdometer.toLocaleString() + ' miles';
 
-      // progress bars
-      const dFill = document.getElementById('daysProgress');
-      dFill.style.width = s.percentComplete + '%';
-      dFill.textContent = s.percentComplete.toFixed(0) + '%';
+      renderOdoReels(s.currentAllowedOdometer);
+      document.getElementById('currentAllowance').textContent =
+        'Keep your odometer at or below ' + s.currentAllowedOdometer.toLocaleString() + ' mi';
 
       const percentMiles = Math.min(100, (s.allowedMilesSoFar / TOTAL_MILES) * 100);
-      const mFill = document.getElementById('milesProgress');
-      mFill.style.width = percentMiles + '%';
-      mFill.textContent = percentMiles.toFixed(0) + '%';
+      setDial('dialTime', 'dialTimeText', s.percentComplete);
+      setDial('dialMiles', 'dialMilesText', percentMiles);
     }
 
     // ---------- Record mileage ----------
     function recordMileage() {
       const actualOdo = parseInt(document.getElementById('actualOdometer').value, 10);
       if (!Number.isFinite(actualOdo) || actualOdo <= 0) {
-        document.getElementById('recordStatus').innerHTML = '<div class="danger">Please enter a valid odometer reading.</div>';
+        document.getElementById('recordStatus').innerHTML = '<div class="lamp bad"><span class="danger">Please enter a valid odometer reading.</span></div>';
         return;
       }
 
@@ -579,8 +642,9 @@
       saveMileageHistory(history);
 
       document.getElementById('recordStatus').innerHTML =
-        `<div class="${deviation > 0 ? 'warning' : 'good'}">
-          ✅ Recorded! Deviation: ${deviation > 0 ? '+' : ''}${deviation.toLocaleString()} miles
+        `<div class="lamp ${deviation > 0 ? 'warn' : 'good'}">
+          Record stamped — deviation
+          <span class="${deviation > 0 ? 'warning' : 'good'}">${deviation > 0 ? '+' : ''}${deviation.toLocaleString()} mi</span>
         </div>`;
 
       updateMileageHistory();
@@ -592,7 +656,7 @@
       const historyDiv = document.getElementById('mileageHistory');
 
       if (!history.length) {
-        historyDiv.innerHTML = '<div class="sub" style="opacity:.9;">No mileage records yet. Record your first reading above!</div>';
+        historyDiv.innerHTML = '<div class="sub">No records yet. Stamp your first reading above.</div>';
         return;
       }
 
@@ -602,11 +666,11 @@
         const deviationClass = record.deviation > 0 ? 'warning' : 'good';
         const sign = record.deviation > 0 ? '+' : '';
         return `
-          <div class="history-item">
-            <div class="history-left"><b>${date}</b></div>
-            <div class="history-right">
-              Actual <b>${record.actualMileage.toLocaleString()}</b> •
-              Expected <b>${record.expectedMileage.toLocaleString()}</b> •
+          <div class="ledger-item">
+            <div class="ledger-date">${date}</div>
+            <div class="ledger-vals">
+              <span>ACT <b>${record.actualMileage.toLocaleString()}</b></span>
+              <span>EXP <b>${record.expectedMileage.toLocaleString()}</b></span>
               <span class="${deviationClass}">${sign}${record.deviation.toLocaleString()}</span>
             </div>
           </div>
@@ -619,7 +683,7 @@
         setCookie('mileageHistory', '', -1);
         updateMileageHistory();
         drawDeviationChart();
-        document.getElementById('recordStatus').innerHTML = '<div class="sub">History cleared.</div>';
+        document.getElementById('recordStatus').innerHTML = '<div class="lamp">Logbook cleared.</div>';
       }
     }
 
@@ -643,30 +707,33 @@
 
       const { dpr, cssWidth, cssHeight } = resizeCanvasToDisplaySize(canvas);
 
-      // clear
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Helpers using device pixels
       const W = canvas.width;
       const H = canvas.height;
 
-      // Background subtle grid tint
-      ctx.fillStyle = 'rgba(255,255,255,0.02)';
+      // gauge-face background
+      ctx.fillStyle = '#15130F';
       ctx.fillRect(0,0,W,H);
 
+      const COL_GAUGE_INK = '#F3ECDC';
+      const COL_MUTED = 'rgba(243,236,220,0.55)';
+      const COL_GOOD = '#5B8F4F';
+      const COL_WARN = '#E0732C';
+      const COL_INFO = '#6E97C2';
+
       if (history.length < 1) {
-        ctx.fillStyle = 'rgba(169,178,214,0.9)';
-        ctx.font = `${14*dpr}px ui-sans-serif, system-ui`;
+        ctx.fillStyle = COL_MUTED;
+        ctx.font = `${13*dpr}px "Spline Sans Mono", monospace`;
         ctx.textAlign = 'center';
-        ctx.fillText('Record at least one mileage reading to see the deviation chart', W/2, H/2);
+        ctx.fillText('Record at least one reading to chart deviation', W/2, H/2);
         return;
       }
 
-      // Mobile-friendly padding
       const isSmall = cssWidth < 520;
       const padL = Math.round((isSmall ? 46 : 60) * dpr);
       const padR = Math.round((isSmall ? 16 : 24) * dpr);
-      const padT = Math.round((isSmall ? 34 : 40) * dpr);
+      const padT = Math.round((isSmall ? 36 : 44) * dpr);
       const padB = Math.round((isSmall ? 56 : 62) * dpr);
 
       const chartW = W - padL - padR;
@@ -677,28 +744,22 @@
       const minDev = Math.min(...deviations, 0);
       const range = Math.max(Math.abs(maxDev), Math.abs(minDev), 100);
 
-      // axes + zero line
       const yZero = padT + chartH/2;
 
       // grid lines
-      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.strokeStyle = 'rgba(243,236,220,0.08)';
       ctx.lineWidth = 1 * dpr;
-
       const steps = 4;
       for (let s=0; s<=steps; s++){
         const y = padT + (chartH * s/steps);
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(padL + chartW, y);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + chartW, y); ctx.stroke();
       }
 
-      // Y labels (-range .. +range)
-      ctx.fillStyle = 'rgba(169,178,214,0.9)';
-      ctx.font = `${11*dpr}px ui-sans-serif, system-ui`;
+      // Y labels
+      ctx.fillStyle = COL_MUTED;
+      ctx.font = `${11*dpr}px "DM Mono", monospace`;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-
       const yMarks = [-range, -Math.round(range/2), 0, Math.round(range/2), range];
       yMarks.forEach(val => {
         const y = yZero - (val / range) * (chartH/2);
@@ -706,29 +767,21 @@
         ctx.fillText(val > 0 ? `+${Math.round(val)}` : `${Math.round(val)}`, padL - 10*dpr, y);
       });
 
-      // axes
-      ctx.strokeStyle = 'rgba(255,255,255,0.10)';
-      ctx.lineWidth = 1 * dpr;
       // y-axis
-      ctx.beginPath();
-      ctx.moveTo(padL, padT);
-      ctx.lineTo(padL, padT + chartH);
-      ctx.stroke();
+      ctx.strokeStyle = 'rgba(243,236,220,0.16)';
+      ctx.lineWidth = 1 * dpr;
+      ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + chartH); ctx.stroke();
 
-      // x-axis baseline at zero deviation
-      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      // zero baseline
+      ctx.strokeStyle = 'rgba(243,236,220,0.30)';
       ctx.lineWidth = 2 * dpr;
-      ctx.beginPath();
-      ctx.moveTo(padL, yZero);
-      ctx.lineTo(padL + chartW, yZero);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padL, yZero); ctx.lineTo(padL + chartW, yZero); ctx.stroke();
 
-      // plot
       const n = history.length;
       const xStep = chartW / Math.max(n - 1, 1);
 
       // line
-      ctx.strokeStyle = 'rgba(232,236,255,0.35)';
+      ctx.strokeStyle = 'rgba(243,236,220,0.45)';
       ctx.lineWidth = 2 * dpr;
       ctx.beginPath();
       history.forEach((r,i) => {
@@ -738,37 +791,29 @@
       });
       ctx.stroke();
 
-      // points
+      // points (square markers, instrument style)
       history.forEach((r,i) => {
         const x = padL + i * xStep;
         const y = yZero - (r.deviation / range) * (chartH/2);
-
         let color;
-        if (Math.abs(r.deviation) <= 50) color = getComputedStyle(document.documentElement).getPropertyValue('--good').trim();
-        else if (r.deviation > 0) color = getComputedStyle(document.documentElement).getPropertyValue('--warn').trim();
-        else color = getComputedStyle(document.documentElement).getPropertyValue('--info').trim();
-
+        if (Math.abs(r.deviation) <= 50) color = COL_GOOD;
+        else if (r.deviation > 0) color = COL_WARN;
+        else color = COL_INFO;
+        const s = 6 * dpr;
         ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.arc(x, y, 5.5 * dpr, 0, Math.PI*2);
-        ctx.fill();
-
-        // small glow
-        ctx.fillStyle = color + '33';
-        ctx.beginPath();
-        ctx.arc(x, y, 10 * dpr, 0, Math.PI*2);
-        ctx.fill();
+        ctx.fillRect(x - s/2, y - s/2, s, s);
+        ctx.strokeStyle = '#15130F';
+        ctx.lineWidth = 1.5 * dpr;
+        ctx.strokeRect(x - s/2, y - s/2, s, s);
       });
 
-      // X labels (auto-thin for phone)
+      // X labels
       const maxLabels = isSmall ? 4 : 7;
       const labelEvery = Math.max(1, Math.ceil(n / maxLabels));
-
-      ctx.fillStyle = 'rgba(169,178,214,0.9)';
-      ctx.font = `${10*dpr}px ui-sans-serif, system-ui`;
+      ctx.fillStyle = COL_MUTED;
+      ctx.font = `${10*dpr}px "DM Mono", monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-
       history.forEach((r,i) => {
         if (i % labelEvery !== 0 && i !== n-1) return;
         const x = padL + i * xStep;
@@ -776,25 +821,25 @@
         ctx.fillText(date, x, padT + chartH + 10*dpr);
       });
 
-      // title + y-axis label
-      ctx.fillStyle = 'rgba(232,236,255,0.92)';
-      ctx.font = `${13*dpr}px ui-sans-serif, system-ui`;
+      // title
+      ctx.fillStyle = COL_GAUGE_INK;
+      ctx.font = `${12*dpr}px "DM Mono", monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText('Miles over / under allowance', W/2, 10*dpr);
+      ctx.fillText('MILES OVER / UNDER ALLOWANCE', W/2, 12*dpr);
 
+      // y-axis label
       ctx.save();
       ctx.translate(14*dpr, H/2);
       ctx.rotate(-Math.PI/2);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillStyle = 'rgba(169,178,214,0.85)';
-      ctx.font = `${11*dpr}px ui-sans-serif, system-ui`;
-      ctx.fillText('Deviation (miles)', 0, 0);
+      ctx.fillStyle = COL_MUTED;
+      ctx.font = `${10*dpr}px "DM Mono", monospace`;
+      ctx.fillText('DEVIATION (MI)', 0, 0);
       ctx.restore();
     }
 
-    // redraw on resize/orientation change
     let resizeTimer = null;
     window.addEventListener('resize', () => {
       clearTimeout(resizeTimer);
@@ -805,126 +850,119 @@
     function checkCurrentMileage() {
       const currentOdo = parseInt(document.getElementById('currentOdometer').value, 10);
       if (!Number.isFinite(currentOdo) || currentOdo <= 0) {
-        document.getElementById('odometerStatus').innerHTML = '<div class="danger">Please enter a valid odometer reading.</div>';
+        document.getElementById('odometerStatus').innerHTML = '<div class="lamp bad"><span class="danger">Please enter a valid odometer reading.</span></div>';
         return;
       }
 
       const s = leaseDayStats(new Date());
       const allowedOdo = s.currentAllowedOdometer;
-
       const difference = currentOdo - allowedOdo;
       const milesUsed = currentOdo - STARTING_ODO;
       const milesRemaining = TOTAL_MILES - milesUsed;
-
-      let html = '<div style="margin-top:6px;">';
-      if (difference <= 0) html += `<div class="good">✅ ${Math.abs(difference).toLocaleString()} miles under your allowance.</div>`;
-      else html += `<div class="warning">⚠️ ${difference.toLocaleString()} miles over your current allowance.</div>`;
-
       const daysRemain = Math.max(1, s.daysRemaining);
-      html += `
-        <div class="sub" style="margin-top:10px;">
-          <b>Summary</b><br>
-          • Miles used: <b>${milesUsed.toLocaleString()}</b><br>
-          • Miles remaining: <b>${milesRemaining.toLocaleString()}</b><br>
-          • Target pace from today: <b>${(milesRemaining / daysRemain).toFixed(1)}</b> miles/day
-        </div>
-      `;
-      html += '</div>';
 
-      document.getElementById('odometerStatus').innerHTML = html;
+      let cls = difference <= 0 ? 'good' : 'warn';
+      let head = difference <= 0
+        ? `<span class="good">${Math.abs(difference).toLocaleString()} mi under your allowance.</span>`
+        : `<span class="warning">${difference.toLocaleString()} mi over your current allowance.</span>`;
+
+      document.getElementById('odometerStatus').innerHTML = `
+        <div class="lamp ${cls}">
+          ${head}
+          <div class="sub" style="margin-top:8px;">
+            Miles used <b>${milesUsed.toLocaleString()}</b> ·
+            remaining <b>${milesRemaining.toLocaleString()}</b><br>
+            Target pace from today <b>${(milesRemaining / daysRemain).toFixed(1)}</b> mi/day
+          </div>
+        </div>`;
     }
 
     function calculateSavings() {
       const daysNotDriving = parseInt(document.getElementById('daysNotDriving').value, 10) || 0;
       const milesSaved = Math.floor(daysNotDriving * DAILY_ALLOWANCE);
-
       document.getElementById('savingsResult').innerHTML =
-        `<div class="good">💰 Save ~${milesSaved.toLocaleString()} miles</div>
-         <div class="sub">That’s extra buffer you can use later.</div>`;
+        `<div class="lamp good"><span class="good">Save ~${milesSaved.toLocaleString()} mi</span>
+         <div class="sub" style="margin-top:4px;">Extra buffer you can spend later.</div></div>`;
     }
 
     function calculateTripAllowance() {
       const currentOdo = parseInt(document.getElementById('tripCurrentOdo').value, 10);
       if (!Number.isFinite(currentOdo) || currentOdo <= 0) {
-        document.getElementById('tripResult').innerHTML = '<div class="danger">Enter your current odometer reading.</div>';
+        document.getElementById('tripResult').innerHTML = '<div class="lamp bad"><span class="danger">Enter your current odometer reading.</span></div>';
         return;
       }
-
       const s = leaseDayStats(new Date());
       const daysRemaining = Math.max(1, s.daysRemaining);
       const milesUsed = currentOdo - STARTING_ODO;
       const totalMilesRemaining = TOTAL_MILES - milesUsed;
 
       if (totalMilesRemaining <= 0) {
-        document.getElementById('tripResult').innerHTML = '<div class="warning">⚠️ You’ve already exceeded your total lease allowance.</div>';
+        document.getElementById('tripResult').innerHTML = '<div class="lamp warn"><span class="warning">You\u2019ve already exceeded your total lease allowance.</span></div>';
         return;
       }
-
       const dailyAllowanceRemaining = totalMilesRemaining / daysRemaining;
       const safeRoadTripMiles = Math.floor(totalMilesRemaining * 0.8);
 
       document.getElementById('tripResult').innerHTML =
-        `<div class="good">🛣️ Road trip budget: up to <b>${safeRoadTripMiles.toLocaleString()}</b> miles</div>
+        `<div class="lamp good"><span class="good">Road trip budget: up to ${safeRoadTripMiles.toLocaleString()} mi</span>
          <div class="sub" style="margin-top:8px;">
-           • Total miles remaining: <b>${totalMilesRemaining.toLocaleString()}</b><br>
-           • Days remaining: <b>${daysRemaining.toLocaleString()}</b><br>
-           • Recommended pace after trip: <b>${dailyAllowanceRemaining.toFixed(1)}</b> miles/day<br>
-           <em>Uses 80% of remaining miles to keep a buffer.</em>
-         </div>`;
+           Total remaining <b>${totalMilesRemaining.toLocaleString()}</b> ·
+           days left <b>${daysRemaining.toLocaleString()}</b><br>
+           Pace after trip <b>${dailyAllowanceRemaining.toFixed(1)}</b> mi/day
+           — uses 80% of remaining miles as buffer.
+         </div></div>`;
     }
 
     function calculateOverageCost() {
       const currentOdo = parseInt(document.getElementById('overageOdometer').value, 10);
       if (!Number.isFinite(currentOdo) || currentOdo <= 0) {
-        document.getElementById('overageResult').innerHTML = '<div class="danger">Enter a valid odometer reading.</div>';
+        document.getElementById('overageResult').innerHTML = '<div class="lamp bad"><span class="danger">Enter a valid odometer reading.</span></div>';
         return;
       }
-
       const milesUsed = currentOdo - STARTING_ODO;
       const overMiles = milesUsed - TOTAL_MILES;
 
       if (overMiles > 0) {
         const cost = (overMiles * OVERAGE_COST_PER_MILE).toFixed(2);
         document.getElementById('overageResult').innerHTML =
-          `<div class="warning">⚠️ ${overMiles.toLocaleString()} miles over → est. <b>$${cost}</b> at lease-end.</div>`;
+          `<div class="lamp warn"><span class="warning">${overMiles.toLocaleString()} mi over → est. $${cost} at lease-end.</span></div>`;
       } else {
         document.getElementById('overageResult').innerHTML =
-          `<div class="good">✅ No overage. Remaining: <b>${(TOTAL_MILES - milesUsed).toLocaleString()}</b> miles.</div>`;
+          `<div class="lamp good"><span class="good">No overage.</span> Remaining <b>${(TOTAL_MILES - milesUsed).toLocaleString()}</b> mi.</div>`;
       }
     }
 
     function forecastMileage() {
       const avgDailyMiles = parseFloat(document.getElementById('avgDailyMiles').value);
       if (!Number.isFinite(avgDailyMiles) || avgDailyMiles <= 0) {
-        document.getElementById('forecastResult').innerHTML = '<div class="danger">Enter a valid avg miles/day.</div>';
+        document.getElementById('forecastResult').innerHTML = '<div class="lamp bad"><span class="danger">Enter a valid avg miles/day.</span></div>';
         return;
       }
-
       const s = leaseDayStats(new Date());
       const daysInto = Math.max(0, s.daysIntoLease);
       const daysRemaining = Math.max(0, s.daysRemaining);
 
-      // Simple projection using avgDailyMiles across entire lease (past + future)
       const projectedTotal = STARTING_ODO + (avgDailyMiles * (daysInto + daysRemaining));
       const allowedFinal = STARTING_ODO + TOTAL_MILES;
       const overMiles = projectedTotal - allowedFinal;
 
-      let html = `<div class="sub" style="margin-top:6px;">📈 Projected final odometer: <b>${Math.round(projectedTotal).toLocaleString()}</b> miles<br>`;
+      let body, cls;
       if (overMiles > 0) {
         const cost = (overMiles * OVERAGE_COST_PER_MILE).toFixed(2);
-        html += `<span class="warning">⚠️ Pace is +${Math.round(overMiles).toLocaleString()} miles over (~$${cost}).</span>`;
+        cls = 'warn';
+        body = `<span class="warning">Pace is +${Math.round(overMiles).toLocaleString()} mi over (~$${cost}).</span>`;
       } else {
-        html += `<span class="good">✅ Pace finishes ${Math.abs(Math.round(overMiles)).toLocaleString()} miles under.</span>`;
+        cls = 'good';
+        body = `<span class="good">Pace finishes ${Math.abs(Math.round(overMiles)).toLocaleString()} mi under.</span>`;
       }
-      html += `</div>`;
-      document.getElementById('forecastResult').innerHTML = html;
+      document.getElementById('forecastResult').innerHTML =
+        `<div class="lamp ${cls}">Projected final odometer <b>${Math.round(projectedTotal).toLocaleString()}</b> mi<br>${body}</div>`;
     }
 
     // ---------- init ----------
     function init(){
       wireSync();
 
-      // Load last recorded mileage into inputs for convenience
       const history = getMileageHistory();
       if (history.length){
         const last = history[history.length-1];
