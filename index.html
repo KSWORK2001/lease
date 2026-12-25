@@ -80,6 +80,7 @@ input::placeholder{color:var(--mu);opacity:1}
 .duo{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:end}
 input[type=range]{display:block;width:100%;height:36px;margin:0;accent-color:var(--fc);cursor:pointer}
 .res{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin-top:10px;border-top:1px solid var(--bd)}.res .c{padding:8px 0 2px}.res:empty{display:none}
+.acts{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}.acts small{font-size:13.5px;color:var(--mu)}#syn{border-color:var(--fb);color:var(--tx)}
 .x{padding:3px 9px;border:1px solid transparent;border-radius:6px;background:none;color:var(--mu);font:inherit;font-size:13.5px;cursor:pointer}
 .x:hover{border-color:var(--fb);color:var(--tx)}.x[hidden]{display:none}
 .fill{position:relative;flex:1}.sc{position:absolute;inset:0;overflow:auto}
@@ -125,13 +126,13 @@ tbody tr:hover td{background:var(--hl)}td.w{color:var(--overt);font-weight:600}t
   <section class="p dev"><div class="ph"><h2>Miles over or under allowance</h2><div class="lg"><span class="s" style="--k:var(--ok)"><i></i>under</span><span class="s" style="--k:var(--over)"><i></i>over</span></div></div>
     <div class="plot" id="p2" tabindex="0" role="group" aria-label="Miles over or under allowance at each reading. Use the left and right arrow keys to read each one."><div id="ch2"></div><div class="tip" role="status"></div></div></section>
 
-  <section class="p log"><div class="ph"><h2>Logbook</h2><button class="x" id="clr">Clear logbook</button></div>
+  <section class="p log"><div class="ph"><h2>Logbook</h2><div class="acts"><small id="st" role="status"></small><button class="x" id="syn" hidden>Sync now</button><button class="x" id="clr">Clear logbook</button></div></div>
     <div class="fill"><div class="sc" tabindex="0" role="region" aria-label="Logbook"><table><thead><tr><th>Date</th><th>Actual</th><th>Expected</th><th>Difference</th></tr></thead><tbody id="tb"></tbody></table></div></div></section>
 
   <section class="p idle"><div class="ph"><h2>Idle-day savings</h2></div>
     <label>Days without driving<input id="idle" type="number" inputmode="numeric" min="0" value="30"></label>
     <div class="res" id="ires"></div>
-    <p class="note">Starting odometer was 15 mi. Your daily allowance is the full 24,000 mi spread over the lease. Readings are saved in this browser only, up to the latest 20.</p></section>
+    <p class="note">Starting odometer was 15 mi. Your daily allowance is the full 24,000 mi spread over the lease. Saving readings for every device asks for your password once per device.</p></section>
 </div></main>
 <script>
 const $=id=>document.getElementById(id);
@@ -156,11 +157,11 @@ function getHistory(){
   const m=document.cookie.match(/(?:^|; )mileageHistory=([^;]*)/);let c=null,l=null;
   try{c=m&&ok(decodeURIComponent(m[1]))}catch(e){}try{l=ok(localStorage.getItem('mileageHistory'))}catch(e){}
   // the old page stamped evening readings with tomorrow's date; daysIntoLease was always right, so use it to correct them
-  const m2=new Map();(c||l||[]).forEach(r=>{if(day(r.date)===r.daysIntoLease+1)r.date=iso(at(r.daysIntoLease));m2.set(r.date,r)});
+  const m2=new Map();(l||c||[]).forEach(r=>{if(day(r.date)===r.daysIntoLease+1)r.date=iso(at(r.daysIntoLease));m2.set(r.date,r)});
   return [...m2.values()].sort((a,b)=>a.date<b.date?-1:1);
 }
 function saveHistory(h){const s=JSON.stringify(h);
-  document.cookie='mileageHistory='+encodeURIComponent(s)+'; max-age='+(h.length?31536000:0)+'; path=/; SameSite=Lax';
+  document.cookie='mileageHistory='+encodeURIComponent(JSON.stringify(h.slice(-20)))+'; max-age='+(h.length?31536000:0)+'; path=/; SameSite=Lax';
   try{h.length?localStorage.setItem('mileageHistory',s):localStorage.removeItem('mileageHistory')}catch(e){}}
 
 let H=getHistory(),typed=false,paced=false,G=null,X1=null,X2=null;
@@ -236,6 +237,7 @@ function line(){
   $('ch1').innerHTML='<svg aria-hidden="true">'+g+'</svg>';X1={L:L,R:R,W:W,X:X,t:t};
 }
 function devs(){
+  const H=RECENT();
   const el=$('p2'),W=el.clientWidth,Hh=el.clientHeight;if(!W)return;
   if(!H.length){X2=null;$('ch2').innerHTML='<div class="hint">Record a reading to see how far over or under you were.</div>';return}
   const L=52,R=4,U=20,B=26,v=H.map(r=>r.deviation),hi=Math.max(0,...v),lo=Math.min(0,...v),sp=Math.max(hi-lo,100),Y=k=>U+(hi-k)/sp*(Hh-U-B-16),bw=(W-L-R)/H.length,w=Math.min(bw-4,40),f=k=>k.toFixed(1),st=nice(sp);
@@ -246,6 +248,7 @@ function devs(){
     if((H.length-1-i)%ev===0)g+='<text x="'+f(x+w/2)+'" y="'+(Hh-6)+'" text-anchor="middle">'+fmt(new Date(r.date+'T00:00:00'),{month:'short',day:'numeric'})+'</text>'});
   $('ch2').innerHTML='<svg aria-hidden="true">'+g+'</svg>';X2={L:L,bw:bw,W:W};
 }
+const RECENT=()=>H.slice(-20); // the difference chart shows the latest 20
 // hover, touch and arrow keys read exact values off both charts
 function tip(p,x,W,title,rows){const t=p.querySelector('.tip');
   t.innerHTML='<b>'+title+'</b>'+rows.map(r=>'<div><i style="--k:'+r[0]+'"></i><span>'+r[1]+'</span><em>'+r[2]+'</em></div>').join('');
@@ -256,7 +259,7 @@ function read1(d){d=Math.max(0,Math.min(T,d));const x=X1.X(d),t=X1.t,c=$('xh'),r
   if(t.length>1&&i>=0){const b=t[i],a=t[i-1]||b,ex=b[0]===d;r.push(['var(--ok)','your odometer',(ex?'':'about ')+mi(ex?b[1]:a[1]+(b[1]-a[1])*(d-a[0])/(b[0]-a[0]))])}
   if(G.end!=null&&d>G.from.d)r.push(['var(--fc)','forecast',mi(G.from.v+(G.end-G.from.v)*(d-G.from.d)/(T-G.from.d))]);
   tip($('p1'),x,X1.W,fmt(at(d)),r);return d}
-function read2(k){if(!X2)return 0;k=Math.max(0,Math.min(H.length-1,k));const r=H[k];
+function read2(k){if(!X2)return 0;const H=RECENT();k=Math.max(0,Math.min(H.length-1,k));const r=H[k];
   $('ch2').querySelectorAll('g[data-y]').forEach((g,j)=>g.style.opacity=j===k?1:.45);
   tip($('p2'),X2.L+(k+.5)*X2.bw,X2.W,fmt(new Date(r.date+'T00:00:00')),[['var(--'+(r.deviation>0?'over':'ok')+')',r.deviation>0?'over':'under',mi(Math.abs(r.deviation))],['var(--mu)','odometer',mi(r.actualMileage)]]);return k}
 function reader(id,pos,show,step,first){const p=$(id);let i=null;
@@ -265,25 +268,62 @@ function reader(id,pos,show,step,first){const p=$(id);let i=null;
   p.addEventListener('pointermove',mv);p.addEventListener('pointerdown',mv);p.addEventListener('pointerleave',off);p.addEventListener('blur',off);
   p.addEventListener('keydown',e=>{if(e.key==='Escape')return off();const k=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!k)return;e.preventDefault();i=show(i==null?first():i+k*step)})}
 
+// ── Sync: this device saves first, then shares through api/data.js. Dates not shared yet are remembered, so nothing is lost offline ──
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const synced=()=>LS.get('mileageSynced')==='1';
+// before the first sync every reading on this device counts as not shared yet
+const pending=()=>{if(!synced())return H.map(r=>r.date);try{return JSON.parse(LS.get('mileagePending'))||[]}catch(e){return []}};
+const pend=a=>LS.set('mileagePending',JSON.stringify([...new Set(a)]));
+let online=null,busy=false;
+function state(t){const n=pending().length;$('syn').hidden=busy||!online||!n;
+  $('st').textContent=t||(online?(n?num(n)+(n===1?' reading':' readings')+' not synced':H.length?'Synced':''):online===false?'On this device only':'')}
+const rec=r=>{const d=day(r.date),e=allowed(d);return {date:r.date,actualMileage:r.odo,expectedMileage:e,deviation:r.odo-e,daysIntoLease:d}};
+async function read(){const r=await fetch('/api/data',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();return d?d.readings:[]}
+// the shared logbook, plus this device's readings that haven't been shared yet
+function merge(list){const p=new Set(pending());LS.set('mileageSynced','1');pend([...p]);LS.set('mileageShared',list.length?'1':null);
+  const m=new Map(list.map(r=>[r.date,rec(r)]));H.forEach(r=>{if(p.has(r.date))m.set(r.date,r)});
+  H=[...m.values()].sort((a,b)=>a.date<b.date?-1:1);saveHistory(H);if(!typed&&H.length)$('odo').value=H[H.length-1].actualMileage;else if(!typed)$('odo').value=''}
+async function pull(){
+  try{const l=await read();online=true;if(!busy){merge(l)}}catch(e){online=false}
+  render();state();if(online&&!busy&&pending().length&&LS.get('mileagePw'))push(false)}
+// returns true once the shared copy is exactly this list
+async function send(list,ask){
+  const pw=LS.get('mileagePw')||(ask&&prompt('Password to save readings for all devices:'));if(!pw)return false;
+  let r;try{r=await fetch('/api/data',{method:'POST',headers:{'content-type':'application/json','x-password':pw},body:JSON.stringify({readings:list})})}catch(e){}
+  if(r&&r.ok){LS.set('mileagePw',pw);LS.set('mileageShared',list.length?'1':null);if(!$('msg').textContent.startsWith('Recorded'))$('msg').textContent='';return true}
+  if(r&&r.status===401)LS.set('mileagePw',null);
+  $('msg').textContent=!r?'Couldn’t reach the server. Your readings are still saved on this device.':r.status===401?'Wrong password. Your readings are still saved on this device.':r.status===503?'Saved on this device. Syncing needs a password set up in Vercel first.':'Couldn’t sync. Your readings are still saved on this device.';
+  return false}
+async function push(ask){
+  if(busy||!pending().length)return;busy=true;state('Syncing…');
+  try{merge(await read());online=true;const sent=H.slice();
+    if(await send(sent.map(r=>({date:r.date,odo:r.actualMileage})),ask)){
+      const left=H.filter(r=>!sent.includes(r)).map(r=>r.date);pend(left)}
+  }catch(e){online=false}
+  busy=false;render();state()}
+
 $('odo').oninput=()=>{typed=true;$('msg').textContent='';render()};
 $('rec').onsubmit=e=>{e.preventDefault();const v=parseInt($('odo').value,10),now=new Date(),d=dayNow(now);
   if(!(v>0)){$('msg').textContent='Enter a valid odometer reading.';return $('odo').focus()}
   const ex=allowed(d),r={date:iso(now),actualMileage:v,expectedMileage:ex,deviation:v-ex,daysIntoLease:d},i=H.findIndex(h=>h.date===r.date),prev=H.filter(h=>h.date<r.date).pop();
-  if(i>=0)H[i]=r;else H.push(r);H=H.slice(-20);saveHistory(H);typed=false;
-  $('msg').textContent=prev&&v<prev.actualMileage?'Recorded, but it’s lower than your last reading ('+mi(prev.actualMileage)+').':'Recorded for '+fmt(now,{month:'short',day:'numeric'})+'.';render()};
-$('clr').onclick=()=>{if(confirm('Clear all mileage history?')){H=[];saveHistory(H);typed=true;$('msg').textContent='Logbook cleared.';render()}};
+  if(i>=0)H[i]=r;else H.push(r);H.sort((a,b)=>a.date<b.date?-1:1);saveHistory(H);typed=false;pend([...pending(),r.date]);
+  $('msg').textContent=prev&&v<prev.actualMileage?'Recorded, but it’s lower than your last reading ('+mi(prev.actualMileage)+').':'Recorded for '+fmt(now,{month:'short',day:'numeric'})+'.';render();push(true)};
+$('clr').onclick=async()=>{const shared=LS.get('mileageShared')==='1';if(!confirm(shared?'Clear all mileage history on every device?':'Clear all mileage history?'))return;
+  if(shared&&!await send([],true))return; // keep everything if the shared copy couldn't be cleared
+  H=[];saveHistory(H);pend([]);typed=true;$('msg').textContent='Logbook cleared.';render();state()};
+$('syn').onclick=()=>push(true);
 $('pace').oninput=()=>{paced=$('pace').value!=='';render()};
 $('slide').oninput=e=>{paced=true;$('pace').value=e.target.value;render()};
 $('pr').onclick=()=>{paced=false;render();$('pace').focus()};
 $('idle').oninput=render;
 reader('p1',x=>Math.round((x-X1.L)/(X1.W-X1.L-X1.R)*T),read1,7,()=>G.today);
-reader('p2',x=>X2?Math.floor((x-X2.L)/X2.bw):0,read2,1,()=>H.length-1);
+reader('p2',x=>X2?Math.floor((x-X2.L)/X2.bw):0,read2,1,()=>RECENT().length-1);
 if(H.length){$('odo').value=H[H.length-1].actualMileage;saveHistory(H)}
-render();
+render();pull();
 new ResizeObserver(()=>{line();fit()}).observe($('p1'));new ResizeObserver(devs).observe($('p2'));
 document.fonts&&document.fonts.ready.then(fit);
 // a tab can stay open for days: move "today" along when it comes back, and hourly
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});setInterval(render,36e5);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});setInterval(render,36e5);
 </script>
 </body>
 </html>
